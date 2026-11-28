@@ -8,7 +8,8 @@ with tempfile.TemporaryDirectory() as d:
  root=pathlib.Path(d); app=root/'var/jb/Applications/LuminAOD.app'
  info=plistlib.loads((app/'Info.plist').read_bytes())
  assert info['CFBundleShortVersionString']==subprocess.check_output(['dpkg-deb','-f',str(p),'Version'],text=True).strip()
- assert info['CFBundleVersion']=='1'
+ expected_build=(pathlib.Path(__file__).resolve().parents[1]/'build.txt').read_text().strip()
+ assert info['CFBundleVersion']==expected_build
  assert (app/'Icon180.png').is_file()
  data=(root/'var/jb/Library/MobileSubstrate/DynamicLibraries/LuminAOD.dylib').read_bytes()
  assert struct.unpack_from('>I',data)[0]==0xcafebabe

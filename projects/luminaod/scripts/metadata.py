@@ -1,7 +1,7 @@
 import pathlib,plistlib,sys
 app=pathlib.Path(sys.argv[1]); root=pathlib.Path(__file__).resolve().parents[1]
 version=next(x.split(': ',1)[1] for x in (root/'packaging/control').read_text().splitlines() if x.startswith('Version:'))
-info=dict(CFBundleIdentifier='com.soum91.luminaod',CFBundleExecutable='LuminAOD',CFBundleName='LuminAOD',CFBundleDisplayName='LuminAOD',CFBundlePackageType='APPL',CFBundleShortVersionString=version,CFBundleVersion='1',MinimumOSVersion='16.1.1',UIDeviceFamily=[1],LSRequiresIPhoneOS=True,UILaunchScreen={},UIRequiredDeviceCapabilities=['arm64'],UISupportedInterfaceOrientations=['UIInterfaceOrientationPortrait'])
+info=dict(CFBundleIdentifier='com.soum91.luminaod',CFBundleExecutable='LuminAOD',CFBundleName='LuminAOD',CFBundleDisplayName='LuminAOD',CFBundlePackageType='APPL',CFBundleShortVersionString=version,CFBundleVersion=(root/'build.txt').read_text().strip(),MinimumOSVersion='16.1.1',UIDeviceFamily=[1],LSRequiresIPhoneOS=True,UILaunchScreen={},UIRequiredDeviceCapabilities=['arm64'],UISupportedInterfaceOrientations=['UIInterfaceOrientationPortrait'])
 # A UIKit-drawn icon, generated reproducibly from vector primitives with Pillow.
 from PIL import Image,ImageDraw
 for n in (120,180):

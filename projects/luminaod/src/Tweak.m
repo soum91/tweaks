@@ -1,4 +1,5 @@
 #import "Shared.h"
+#import "NativeBridge.h"
 #import <objc/runtime.h>
 #import <objc/message.h>
 #import <dlfcn.h>
@@ -13,9 +14,9 @@ static NSDictionary *prefs;
 static NSMutableArray *events;
 static NSMutableSet *installed;
 static BOOL inSpringBoard;
-static BOOL Native(void) { @synchronized(installed) { return LAEnabled(prefs) && LAMode(prefs)==0; } }
+static BOOL Native(void) { @synchronized(installed) { return LAEnabled(prefs) && (LAMode(prefs)==0 || LAMode(prefs)==2); } }
 static BOOL Live(void) { @synchronized(installed) { return LAEnabled(prefs) && LAMode(prefs)==1; } }
-static void Note(NSString *s) { @synchronized(events) { [events addObject:[NSString stringWithFormat:@"%@: %@",NSDate.date,s]]; if(events.count>60) [events removeObjectAtIndex:0]; } }
+static void Note(NSString *s) { @synchronized(events) { [events addObject:[NSString stringWithFormat:@"%@: %@",NSDate.date,s]]; if(events.count>160) [events removeObjectAtIndex:0]; } }
 static id Send(id o, NSString *s) { SEL sel=NSSelectorFromString(s); return [o respondsToSelector:sel] ? ((id(*)(id,SEL))objc_msgSend)(o,sel) : nil; }
 static BOOL Bool(id o,NSString *s) { SEL sel=NSSelectorFromString(s); return [o respondsToSelector:sel] && ((BOOL(*)(id,SEL))objc_msgSend)(o,sel); }
 static id Backlight(void) { return Send(NSClassFromString(@"SBBacklightController"),@"sharedInstance"); }
@@ -137,6 +138,7 @@ static void Status(void) {
     if(!inSpringBoard) return;
     id b=Send(NSClassFromString(@"BLSBacklight"),@"sharedBacklight");
     NSMutableDictionary *status=[@{@"installedVersion":LAVersion(),@"target":LAModel(),@"os":UIDevice.currentDevice.systemVersion,@"enabled":@(LAEnabled(prefs)),@"mode":@(LAMode(prefs)),@"nativeEnabledReported":@(Bool(b,@"isAlwaysOnEnabled")),@"liveActive":@(live.active),@"locked":@(Locked()),@"hardwareAODVerified":@NO,@"timestamp":NSDate.date} mutableCopy];
+    status[@"nativeBridge"]=LANativeBridgeSnapshot();
     if([b respondsToSelector:NSSelectorFromString(@"backlightState")]) status[@"backlightState"]=@(((NSInteger(*)(id,SEL))objc_msgSend)(b,NSSelectorFromString(@"backlightState")));
     if([b respondsToSelector:NSSelectorFromString(@"flipbookState")]) status[@"flipbookState"]=@(((NSInteger(*)(id,SEL))objc_msgSend)(b,NSSelectorFromString(@"flipbookState")));
     @synchronized(installed) { status[@"hooks"]=installed.allObjects; }
@@ -161,9 +163,10 @@ __attribute__((constructor)) static void Start(void) { @autoreleasepool {
         if(copy) { hookFunction(copy,(void *)Copy,(void **)&origCopy); [installed addObject:@"MGCopyAnswer"]; }
         if(boolean) { hookFunction(boolean,(void *)GetBool,(void **)&origBool); [installed addObject:@"MGGetBoolAnswer"]; }
     }
-    int token; notify_register_dispatch(LA_NOTIFY,&token,dispatch_get_main_queue(),^(int t){ @synchronized(installed) { prefs=LARead(); } [live stop]; live.heldOff=NO; Note(@"Preferences reloaded; respring required for cached native capabilities"); Status(); });
+    int token; notify_register_dispatch(LA_NOTIFY,&token,dispatch_get_main_queue(),^(int t){ @synchronized(installed) { prefs=LARead(); } [live stop]; live.heldOff=NO; if(inSpringBoard) LANativeBridgeTick(YES); Note(@"Preferences reloaded; native bridge refreshed; respring recommended for a full mode change"); Status(); });
     if(!inSpringBoard) return;
     InstallNative();
+    LANativeBridgeStart(HookMessage,^NSInteger{ @synchronized(installed) { return LAEnabled(prefs)?LAMode(prefs):-1; } },^(NSString *event){ Note(event); });
     live=[LALiveController new];
     Install(@"SBDashBoardIdleTimerController",@"initWithCoverSheetViewController:",NO,(IMP)IdleInit,(IMP *)&origIdleInit,@encode(id),3);
     Install(@"SBLockScreenManager",@"coverSheetViewControllerWillPresentInlinePasscode:",NO,(IMP)WillPasscode,(IMP *)&origDismiss,@encode(void),3);
@@ -194,8 +197,8 @@ __attribute__((constructor)) static void Start(void) { @autoreleasepool {
             if(Live() && live.motion.accelerometerAvailable && !live.motion.accelerometerActive) {
                 live.motion.accelerometerUpdateInterval=1; [live.motion startAccelerometerUpdatesToQueue:NSOperationQueue.mainQueue withHandler:^(CMAccelerometerData *data,NSError *error){ if(data) live.faceDown=data.acceleration.z>.65; }];
             } else if(!Live() && live.motion.accelerometerActive) { [live.motion stopAccelerometerUpdates]; live.faceDown=NO; }
-            [live tick]; if(++ticks%5==0) Status();
+            [live tick]; if(++ticks%2==0) { LANativeBridgeTick(NO); Status(); }
         }];
-        Note(@"Loaded. Native pipeline is experimental on iPhone14,3; reported enabled is not proof of visible AOD"); Status();
+        LANativeBridgeTick(YES); Note(@"Loaded native renderer bridge. Native-rendered output still requires physical verification"); Status();
     });
 } }

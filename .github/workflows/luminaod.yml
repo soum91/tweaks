@@ -36,24 +36,27 @@ jobs:
         run: |
           python3 scripts/check_version_ui.py
           python3 -m unittest discover -s projects/luminaod/tests -v
+          mkdir -p projects/luminaod/build
+          xcrun clang -fobjc-arc -fblocks -Wall -Wextra -Wno-unused-parameter -Wno-unused-function -framework Foundation -Iprojects/luminaod/src projects/luminaod/src/NativeBridge.m projects/luminaod/tests/NativeBridgeTests.m -o projects/luminaod/build/native-bridge-tests
+          projects/luminaod/build/native-bridge-tests
           bash projects/luminaod/scripts/build.sh
       - uses: actions/upload-artifact@v4
         with:
-          name: LuminAOD-0.1.0
+          name: LuminAOD-0.2.0
           path: projects/luminaod/dist/*.deb
       - name: Publish verified package and combined Sileo catalog
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           mkdir -p sileo/local
-          cp projects/luminaod/dist/*.deb sileo/local/com.soum91.luminaod_0.1.0_iphoneos-arm64.deb
+          cp projects/luminaod/dist/*.deb sileo/local/com.soum91.luminaod_0.2.0_iphoneos-arm64.deb
           python3 projects/luminaod/scripts/register_catalog.py
           python3 scripts/build_tweaks_repo.py
           python3 -m unittest discover -s tests -p 'test_tweaks_repo.py' -v
-          gh release create luminaod-v0.1.0 --target "$GITHUB_SHA" --title 'LuminAOD 0.1.0 (experimental)' --notes-file projects/luminaod/RELEASE_NOTES.md projects/luminaod/dist/*.deb
+          gh release create luminaod-v0.2.0 --target "$GITHUB_SHA" --title 'LuminAOD 0.2.0 (experimental)' --notes-file projects/luminaod/RELEASE_NOTES.md projects/luminaod/dist/*.deb
           git config user.name soum91
           git config user.email soum91@users.noreply.github.com
           git add sileo
-          git commit -m 'Publish verified LuminAOD 0.1.0 package and catalog [skip ci]'
+          git commit -m 'Publish verified LuminAOD 0.2.0 package and catalog [skip ci]'
           git pull --rebase origin main
           git push origin HEAD:main

@@ -1,8 +1,8 @@
 Package: com.soum91.luminaod
 Name: LuminAOD
-Version: 0.1.0
+Version: 0.2.0
 Architecture: iphoneos-arm64
-Description: Experimental native iOS 16 AOD unlock, live lock screen fallback and reversible runtime MobileGestalt editor for iPhone 13 Pro Max 16.1.1.
+Description: Experimental native iOS 16 AOD renderer bridge, software rendering support and reversible runtime MobileGestalt editor for iPhone 13 Pro Max 16.1.1.
 Maintainer: soum91
 Author: soum91
 Section: Tweaks
