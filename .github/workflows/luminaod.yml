@@ -37,7 +37,7 @@ jobs:
           python3 scripts/check_version_ui.py
           python3 -m unittest discover -s projects/luminaod/tests -v
           mkdir -p projects/luminaod/build
-          xcrun clang -fobjc-arc -fblocks -Wall -Wextra -Wno-unused-parameter -Wno-unused-function -framework Foundation -Iprojects/luminaod/src projects/luminaod/src/NativeBridge.m projects/luminaod/tests/NativeBridgeTests.m -o projects/luminaod/build/native-bridge-tests
+          xcrun --sdk macosx clang -isysroot "$(xcrun --sdk macosx --show-sdk-path)" -fobjc-arc -fblocks -Wall -Wextra -Wno-unused-parameter -Wno-unused-function -framework Foundation -Iprojects/luminaod/src projects/luminaod/src/NativeBridge.m projects/luminaod/tests/NativeBridgeTests.m -o projects/luminaod/build/native-bridge-tests
           projects/luminaod/build/native-bridge-tests
           bash projects/luminaod/scripts/build.sh
       - uses: actions/upload-artifact@v4
