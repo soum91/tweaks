@@ -40,7 +40,7 @@
     },
     {
       "name": "LuminAOD",
-      "local_deb": "sileo/local/com.soum91.luminaod_0.1.0_iphoneos-arm64.deb",
+      "local_deb": "sileo/local/com.soum91.luminaod_0.2.0_iphoneos-arm64.deb",
       "packages": [
         "com.soum91.luminaod"
       ]
