@@ -25,12 +25,12 @@
   {
    "id": "dev.dusk.harbor",
    "name": "Harbor",
-   "version": "0.2.0",
-   "description": "Six pinned dock slots plus two separate recent-app buttons. Recents populate as apps are used while jinsb runs. Keep Atria disabled.",
+   "version": "0.2.1",
+   "description": "Six pinned dock slots plus two recent-app buttons. Preserves dock capacity during launch and editing transitions. Keep Atria disabled.",
    "section": "Dock",
    "only": "bar",
-   "file": "packages/dev.dusk.harbor-0.2.0.json",
-   "sha256": "17b4ec06a8aa6b29f34ca425fee3d3c6a44d0f19894d3773da6ee281b172f6b6"
+   "file": "packages/dev.dusk.harbor-0.2.1.json",
+   "sha256": "09627cf1b598495b3dc4a0bdadfe901ff01f66f68440b8293c7a383d76f59fba"
   }
  ]
 }

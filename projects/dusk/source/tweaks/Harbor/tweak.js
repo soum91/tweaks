@@ -1,6 +1,8 @@
 (() => {
   // Keep the stock dock, its glass, and the system's real draggable icons.
   let state = null, enabled = true, installed = new Set(), busy = false;
+  let pauseUntil = 0;
+  const managedModels = [];
   const say = s => log("Harbor: " + s);
   function capacityHooks() {
 
@@ -9,13 +11,31 @@
       if (installed.has(key)) return;
       if (!hook("SBIconListModel",key,(self,orig) => {
         const stock = orig();
-        return enabled && state && self.isEqual_(state.model) ? change(stock,self) : stock;
+        return enabled && managedModels.some(model=>self.isEqual_(model)) ? change(stock,self) : stock;
       })) throw Error("missing " + key);
       installed.add(key);
     };
     bind("gridSize", g => g && g[0] === 4 && g[1] === 1 ? [6,1] : g);
     bind("maxNumberOfIcons", n => n === 4 ? 6 : n);
     bind("numberOfFreeSlots", (n,m) => Math.max(0,6-m.numberOfIcons()));
+    if (!installed.has("setGridSize:")) {
+      const ok=hook("SBIconListModel","setGridSize:",(self,original,grid)=>{
+        const managed=enabled && managedModels.some(model=>self.isEqual_(model));
+        return original(managed && grid[0]===4 && grid[1]===1 ? [6,1] : grid);
+      });
+      if (ok) installed.add("setGridSize:");
+    }
+    if (!installed.has("layout")) {
+      const ok = hook("SBIconListView", "layout", (self, original) => {
+        const result = original();
+        if (enabled && state && self.isEqual_(state.list)) {
+          const config = result.layoutConfiguration();
+          if (config.numberOfPortraitColumns() === 4) config.setNumberOfPortraitColumns_(6);
+        }
+        return result;
+      });
+      if (ok) installed.add("layout");
+    }
 
   }
   function layout(list) {
@@ -70,15 +90,36 @@
         if (!identifier || !enabled || !state) return original(action, target, event);
         try {
           const springboard = cls("SpringBoard").sharedApplication();
+          pauseUntil = Date.now() + 2500;
+          hideRecents(state);
           springboard.launchApplicationWithIdentifier_suspended_(identifier, false);
         } catch (error) {
           say("recent app launch failed: " + String(error));
         }
       });
     }
+    let launchHookReady = installed.has("launch");
+    if (!launchHookReady) {
+      for (const selector of ["_handleTap", "_handleTapWithModifierFlags:"]) {
+        const ok = hook("SBIconView", selector, (icon, original, ...args) => {
+          pauseUntil = Date.now() + 2500;
+          if (state) hideRecents(state);
+          return original(...args);
+        });
+        launchHookReady = launchHookReady || ok;
+      }
+      if (launchHookReady) installed.add("launch");
+      for (const selector of ["setEditing:", "setEditing:animated:"]) {
+        hook("SBIconView", selector, (icon, original, ...args) => {
+          pauseUntil = Date.now() + 2500;
+          if (state) hideRecents(state);
+          return original(...args);
+        });
+      }
+    }
     const springboard = cls("SpringBoard").sharedApplication();
     const imageClass = cls("UIImage");
-    recentsAvailable = Boolean(actionHookReady &&
+    recentsAvailable = Boolean(actionHookReady && launchHookReady &&
       responds(springboard, "_accessibilityFrontMostApplication") &&
       responds(springboard, "launchApplicationWithIdentifier:suspended:") &&
       responds(imageClass, "_applicationIconImageForBundleIdentifier:format:scale:"));
@@ -140,6 +181,11 @@
 
   function renderRecents(s, items, iconScale) {
     if (!recentsAvailable || pref("recents") === false) { hideRecents(s); return; }
+    if (Date.now() < pauseUntil || previousFront ||
+        items.some(({view})=>responds(view,"isEditing") && view.isEditing())) {
+      hideRecents(s);
+      return;
+    }
     const pinned = pinnedIdentifiers(items);
     const chosen = recentHistory.filter(identifier => !pinned.has(identifier)).slice(0, 2);
     if (!chosen.length) { hideRecents(s); return; }
@@ -152,11 +198,13 @@
       hideRecents(s);
       return;
     }
-    // Restore temporarily to measure the unscaled dock in its parent's space.
-    if (s.recentPanel) s.list.setTransform_(s.recentPanel.original);
     const bounds = s.list.bounds();
-    const frame = s.list.convertRect_toView_(bounds, parent);
+    let frame = s.list.convertRect_toView_(bounds, parent);
     const ratio = 0.72;
+    if (s.recentPanel && same(current, s.recentPanel.applied)) {
+      const height = frame[3] / ratio;
+      frame = [frame[0], frame[1] - (height - frame[3]) / 2, frame[2] / ratio, height];
+    }
     const applied = [ratio, 0, 0, ratio, -(1 - ratio) * bounds[2] / 2, 0];
     if (!s.recentPanel) {
       const panel = cls("UIView").alloc().initWithFrame_([0, 0, 1, 1]);
@@ -167,7 +215,7 @@
     const panel = s.recentPanel;
     const panelWidth = frame[2] * (1 - ratio) - 4;
     panel.view.setFrame_([frame[0] + frame[2] * ratio + 4, frame[1], panelWidth, frame[3]]);
-    s.list.setTransform_(applied);
+    if (!same(s.list.transform(), applied)) s.list.setTransform_(applied);
     panel.applied = applied;
     if (panel.key === chosen.join("|") && panel.width === panelWidth && panel.height === frame[3] && panel.iconScale === iconScale) return;
 
@@ -202,8 +250,8 @@
   }
   function style(s) {
     const items=icons(s), count=s.model.numberOfIcons();
-    if (items.length!==count) {
-      if (++s.misses>=3) throw Error("found "+items.length+" views for "+count+" items");
+    if (items.length!==count || items.some(({view})=>responds(view,"isEditing") && view.isEditing())) {
+      hideRecents(s);
       return false;
     }
     s.misses=0;
@@ -218,8 +266,8 @@
       const id=view.hash(), current=view.transform();
       keep.add(id);
       let e=s.saved.get(id);
-      if (!same(current,identity) && !same(current,e?.applied)) continue;
-      if (!e) { e={view,original:current}; s.saved.set(id,e); }
+      if (!same(current,identity) && !same(current,e?.applied) && !same(current,applied)) continue;
+      if (!e) { e={view,original:same(current,applied)?identity:current}; s.saved.set(id,e); }
       e.applied=applied;
       if (!same(current,applied)) view.setTransform_(applied);
     }
@@ -237,11 +285,20 @@
     return true;
   }
   function reset() {
-    const s=state; state=null;
+    const s=state;
     if (!s) return;
     hideRecents(s);
+    if (s.model.numberOfIcons()>4) {
+      say("Six-slot layout retained. Move extra pinned apps out before restoring four slots.");
+      return;
+    }
+    state=null;
     const safely = fn => { try { fn(); } catch(e) { say("reset: "+e); } };
     for (const e of s.saved.values()) safely(()=>restore(e));
+    const previousModels=managedModels.splice(0);
+    for (const model of previousModels) safely(()=>{
+      if (model.numberOfIcons()<=4) model.setGridSize_([4,1]);
+    });
     safely(()=>s.config.setNumberOfPortraitColumns_(4));
     safely(()=>layout(s.list));
   }
@@ -255,25 +312,50 @@
         if (docks.length!==1) throw Error("expected one visible iPhone dock, found "+docks.length);
         const list=docks[0], model=list.model(), config=list.layout().layoutConfiguration();
         const grid=model.gridSize();
-        if (config.numberOfPortraitRows()!==1 || config.numberOfPortraitColumns()!==4 ||
-            grid[0]!==4 || grid[1]!==1 || model.maxNumberOfIcons()!==4 ||
-            model.numberOfIcons()>4 || list.bounds()[2]<270) throw Error("expected stock 4 x 1 dock. Disable Atria first");
+        if (config.numberOfPortraitRows()!==1 || !([4,6].includes(config.numberOfPortraitColumns())) ||
+            !([4,6].includes(grid[0])) || grid[1]!==1 || !([4,6].includes(model.maxNumberOfIcons())) ||
+            model.numberOfIcons()>6 || list.bounds()[2]<270) throw Error("expected stock 4 x 1 dock. Disable Atria first");
+        if (!responds(model,"setGridSize:")) throw Error("Native dock grid setter unavailable");
         capacityHooks();
         try { startRecents(); } catch (error) { say("recent setup: " + String(error)); }
         state={list,model,config,misses:0,saved:new Map(),recentPanel:null};
-        whenGone(config,"setNumberOfPortraitColumns:",4);
+        if (responds(list,"transform")) {
+          const legacy=[0.72,0,0,0.72,-0.28*list.bounds()[2]/2,0];
+          if (same(list.transform(),legacy)) list.setTransform_(identity);
+        }
+        managedModels.push(model);
+        model.setGridSize_([6,1]);
         config.setNumberOfPortraitColumns_(6);
         layout(list);
       }
       const s=state;
-      if (!s.list.window() || !s.list.model().isEqual_(s.model)) throw Error("dock replaced, toggle Harbor again");
+      if (!s.list.window()) return;
+      const currentModel=s.list.model();
+      if (!currentModel.isEqual_(s.model)) {
+        if (!responds(currentModel,"setGridSize:")) { hideRecents(s); return; }
+        managedModels.push(currentModel);
+        s.model=currentModel;
+        currentModel.setGridSize_([6,1]);
+      }
       const cfg=s.list.layout().layoutConfiguration();
+      if (cfg.numberOfPortraitRows()!==1) { hideRecents(s); return; }
+      if (cfg.numberOfPortraitColumns()===4) cfg.setNumberOfPortraitColumns_(6);
+      s.config=cfg;
+      if (s.model.gridSize()[0]===4) s.model.setGridSize_([6,1]);
       if (cfg.numberOfPortraitColumns()!==6 || s.model.gridSize()[0]!==6 ||
           s.model.maxNumberOfIcons()!==6 || s.model.numberOfFreeSlots()!==6-s.model.numberOfIcons())
         throw Error("six-slot check failed");
       if (!style(s)) return;
       if (!s.reported) { say("6 x 1 layout and capacity confirmed. Drag apps into the dock."); s.reported=true; }
-    } catch(e) { reset(); say(String(e)); }
+    } catch(e) {
+      if (state) {
+        try {
+          hideRecents(state);
+          if (!state.reported && state.model.numberOfIcons()<=4) reset();
+        } catch (_) {}
+      }
+      say(String(e));
+    }
     finally {busy=false;}
   }
   onSwitch(on=>{enabled=Boolean(on); if (enabled) apply(); else reset();});

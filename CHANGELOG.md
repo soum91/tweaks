@@ -1,5 +1,10 @@
 # Changelog
 
+## Harbor 0.2.1 · 2026-12-30
+
+Preserve six-slot capacity across temporary missing icon views and replaced dock layout configurations. Synchronize the native dock grid through its setter, scope layout hooks to the managed dock, and retain six-slot state when disabled while more than four apps remain pinned. Suspend recents during icon launch and editing. Stop toggling the list transform merely to measure geometry, and recover the known previous-version list scale on startup. Added regression coverage for missing icon views over multiple ticks, editing, configuration repair, launches and disabling with six pins. Device verification remains pending.
+
+
 ## Daybreak Native 0.4.0 (3) · 2026-12-30
 
 Added default-on automatic Calendar calculation and native next-wake requests after noon. Rechecks on activation, Calendar changes and a foreground timer. Registers BGAppRefresh with permitted identifier and hourly daytime eligibility. Background timing is controlled by iOS. Persists configuration, bounded diagnostics, separate attempt keys and verified wake dates. Repeated same-hour targets are skipped, busy submissions are deferred, and successful save status requires native read-back. Background expiration stops unsubmitted calculations and completes its task once. Full Calendar permission requires initial authorization. Service acceptance, locked execution and Watch propagation on iPhone 17 remain unverified.

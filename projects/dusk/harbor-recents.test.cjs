@@ -11,8 +11,11 @@ function scenario(unavailable = false) {
   const launches = [];
   let serial = 100;
   let front = null;
+  let milliseconds = Date.now();
   let count = 4;
   let columns = 4;
+  let rawGrid = 4;
+  let editing = false;
   let tick, toggle, refresh;
 
   function view(kind = 'UIView') {
@@ -32,7 +35,10 @@ function scenario(unavailable = false) {
       setFrame_(frame) { this.frame=Array.from(frame); },
       transform() { return this.matrix; },
       setTransform_(matrix) { this.matrix=Array.from(matrix); },
-      convertRect_toView_(rect) { return rect; },
+      convertRect_toView_(rect) {
+        const [a,b,c,d,tx,ty]=this.matrix;
+        return [rect[0]+(1-a)*rect[2]/2+tx,rect[1]+(1-d)*rect[3]/2+ty,rect[2]*a,rect[3]*d];
+      },
       setUserInteractionEnabled_() {},
       setImage_forState_() {},
       imageView() { return {setContentMode_(){}}; },
@@ -45,13 +51,13 @@ function scenario(unavailable = false) {
   const parent = view();
   const list = view();
   parent.addSubview_(list);
-  const model = {numberOfIcons:()=>count,isEqual_:other=>other===model};
+  const model = {numberOfIcons:()=>count,isEqual_:other=>other===model,respondsToSelector_:()=>true,setGridSize_:g=>{rawGrid=g[0]}};
   const configuration = {
     numberOfPortraitRows:()=>1,
     numberOfPortraitColumns:()=>columns,
     setNumberOfPortraitColumns_:value=>columns=value
   };
-  const stock = {gridSize:()=>[4,1],maxNumberOfIcons:()=>4,numberOfFreeSlots:()=>4-count};
+  const stock = {gridSize:()=>[rawGrid,1],maxNumberOfIcons:()=>rawGrid,numberOfFreeSlots:()=>rawGrid-count};
   for(const selector of Object.keys(stock)) {
     model[selector]=()=>hooks.get('SBIconListModel.'+selector)?.(model,stock[selector])??stock[selector]();
   }
@@ -63,6 +69,7 @@ function scenario(unavailable = false) {
   });
   const icons = Array.from({length:6},(_,i)=>{
     const icon=view('SBIconView');
+    icon.isEditing=()=>editing;
     icon.center=()=>[(i+.5)*60,34];
     icon.frame=[0,0,60,60];
     icon.applicationBundleIdentifierForShortcuts=()=>i===0?'app.pinned':null;
@@ -87,6 +94,7 @@ function scenario(unavailable = false) {
     UIButton:{buttonWithType_:()=>view('UIButton')}
   };
   vm.runInNewContext(source,{
+    Date: class extends Date { static now() { return milliseconds; } },
     device:{model:'iPhone18,3',scale:3},cls:name=>classes[name],
     hook:(name,selector,callback)=>{hooks.set(name+'.'+selector,callback);return true;},
     views:()=>[list],pref:key=>prefs[key],log:text=>logs.push(text),whenGone(){},
@@ -122,16 +130,33 @@ function scenario(unavailable = false) {
   assert.equal(originalCalls,0);
   tap(view(),()=>originalCalls++,'setNeedsDisplay',null,null);
   assert.equal(originalCalls,1,'Other controls must pass through');
+  assert.equal(buttons().length,0,'Hide recents before starting a native launch');
+  assert.equal(model.maxNumberOfIcons(),6,'Launching must retain six pinned slots');
+  milliseconds+=3000;tick();
   const rect=parent.children.find(child=>child!==list).frame;
   assert(rect[0]>=360*.72);
   assert(list.matrix[0]===.72);
   assert(Math.abs(buttons()[0].frame[2]-icons[0].matrix[0]*60*.72)<0.001);
+  hooks.get('SBIconView._handleTap')(icons[0],()=>{});
+  assert.equal(buttons().length,0);
+  assert.equal(columns,6);
+  milliseconds+=3000;tick();
+  editing=true;tick();
+  assert.equal(buttons().length,0);
+  assert.equal(model.maxNumberOfIcons(),6);
+  editing=false;tick();
+  assert.equal(buttons().length,2);
   // Enabling/disabling recents restores the original list independently.
   prefs.recents=false;refresh();
   assert.equal(buttons().length,0);
   assert.deepEqual(list.matrix,identity);
   prefs.recents=true;refresh();
   assert.equal(buttons().length,2);
+  toggle(false);
+  assert.equal(columns,6,'Disabling with six pins must preserve capacity');
+  assert.equal(model.maxNumberOfIcons(),6);
+  toggle(true);
+  count=4;
   toggle(false);
   assert.equal(buttons().length,0);
   assert.deepEqual(list.matrix,identity);
