@@ -31,6 +31,29 @@
           "localizedDescription": "Official unsigned build. Includes a fix for model file mismatches."
         }
       ]
+    },
+    {
+      "name": "Daybreak Native",
+      "bundleIdentifier": "com.soum91.daybreak.native27",
+      "developerName": "soum91",
+      "subtitle": "Native Sleep compatibility build",
+      "localizedDescription": "Calendar-based wake planning and a manual native next-wake Apply request. Experimental. iPhone 17 Sleep-service access, locked execution and Watch propagation are unverified. Requires signing.",
+      "iconURL": "https://github.com/soum91/daybreak/releases/download/v0.1.21/Daybreak.png",
+      "versions": [
+        {
+          "version": "0.3.0",
+          "buildVersion": "1",
+          "date": "2026-12-30",
+          "downloadURL": "https://raw.githubusercontent.com/soum91/tweaks/main/projects/daybreak27/dist/Daybreak-Native-0.3.0-1.ipa",
+          "size": 33248,
+          "minOSVersion": "17.0",
+          "localizedDescription": "Native Calendar planner and original Sleep writer with save read-back. Device access remains unverified."
+        }
+      ],
+      "version": "0.3.0",
+      "versionDate": "2026-12-30",
+      "downloadURL": "https://raw.githubusercontent.com/soum91/tweaks/main/projects/daybreak27/dist/Daybreak-Native-0.3.0-1.ipa",
+      "size": 33248
     }
   ],
   "news": []
