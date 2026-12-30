@@ -1,0 +1,15 @@
+{
+ "name": "Dusk",
+ "description": "Scheduled Home Screen customization for jinsb.",
+ "packages": [
+  {
+   "id": "dev.dusk.homescreen",
+   "name": "Dusk",
+   "version": "0.1.0",
+   "description": "Automatically simplify your Home Screen during selected local hours. Equal hours mean all day.",
+   "section": "Home Screen",
+   "file": "packages/dev.dusk.homescreen-0.1.0.json",
+   "sha256": "cdd6b44035bbeeb03777c5665ccf2234e8551bb2e646976edbe47499cbf1735a"
+  }
+ ]
+}
