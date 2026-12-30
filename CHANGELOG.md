@@ -1,8 +1,8 @@
 # Changelog
 
-## Daybreak Native 0.4.1 (4) · 2026-12-30
+## Daybreak Native 0.4.1 (5) · 2026-12-30
 
-Split the generic native_schedule_unavailable error into native model read errors, missing model/schedule objects, missing schedule/enabled methods and disabled-or-empty schedules. A fresh native schedule read reports enabled/occurrence flags or error domain/code, including underlying error codes. No schedule values or event titles are added to error diagnostics. This diagnoses the reported iPhone 17 failure; a successful native Sleep write is still outstanding. Automatic triggers from 0.4.0 remain enabled.
+Invalidate the old preview when preparation/fallback fields change and defer automatic submissions while either field is being edited. Split the generic native_schedule_unavailable error into native model read errors, missing model/schedule objects, missing schedule/enabled methods and disabled-or-empty schedules. A fresh native schedule read reports enabled/occurrence flags or error domain/code, including underlying error codes. No schedule values or event titles are added to error diagnostics. This diagnoses the reported iPhone 17 failure; a successful native Sleep write is still outstanding. Automatic triggers from 0.4.0 remain enabled.
 
 
 ## Harbor 0.2.1 · 2026-12-30

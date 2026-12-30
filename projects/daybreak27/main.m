@@ -122,6 +122,8 @@ static void DB27ScheduleRefresh(void) {
     self.fallback = [self field:@"Fallback HH:mm" value:[defaults stringForKey:@"fallback"] ?: @"08:30"];
     [stack addArrangedSubview:self.lead];
     [stack addArrangedSubview:self.fallback];
+    [self.lead addTarget:self action:@selector(settingsEdited) forControlEvents:UIControlEventEditingChanged];
+    [self.fallback addTarget:self action:@selector(settingsEdited) forControlEvents:UIControlEventEditingChanged];
     [self.lead addTarget:self action:@selector(settingsChanged) forControlEvents:UIControlEventEditingDidEnd];
     [self.fallback addTarget:self action:@selector(settingsChanged) forControlEvents:UIControlEventEditingDidEnd];
     [stack addArrangedSubview:[self button:@"Read Calendar and preview tomorrow" action:@selector(preview)]];
@@ -230,6 +232,11 @@ static void DB27ScheduleRefresh(void) {
         [self finishBackground:NO];
     }
 }
+- (void)settingsEdited {
+    self.wake = nil;
+    self.plannedAt = nil;
+    self.applyButton.enabled = NO;
+}
 - (void)settingsChanged {
     NSInteger hour, minute, lead;
     if ([self settingsHour:&hour minute:&minute lead:&lead] && self.automaticSwitch.on) {
@@ -259,6 +266,10 @@ static void DB27ScheduleRefresh(void) {
 - (void)previewAutomatically:(BOOL)automatic {
     if (self.requestOutstanding || self.calculating) return;
     BOOL active = UIApplication.sharedApplication.applicationState == UIApplicationStateActive;
+    if (automatic && (self.lead.isFirstResponder || self.fallback.isFirstResponder)) {
+        [self finishBackground:NO];
+        return;
+    }
     if (automatic && (!self.automaticSwitch.on || [NSCalendar.currentCalendar component:NSCalendarUnitHour fromDate:NSDate.date] < 12)) {
         [self finishBackground:YES];
         return;
