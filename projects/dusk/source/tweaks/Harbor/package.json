@@ -1,10 +1,10 @@
 {
   "id": "dev.dusk.harbor",
   "name": "Harbor",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "only": "bar",
   "section": "Dock",
-  "description": "Experimental six-app iPhone dock with compact icons and a 4 + 2 divider. All six apps are pinned. Turn off Atria first. Move extra apps out before disabling.",
+  "description": "Six pinned iPhone dock slots with compact icons in one group. Turn off Atria first. Move extra apps out before disabling.",
   "prefs": [
     {
       "key": "size",
@@ -14,12 +14,6 @@
       "max": 90,
       "step": 1,
       "default": 76
-    },
-    {
-      "key": "divider",
-      "title": "Divider after fourth app",
-      "kind": "switch",
-      "default": true
     },
     {
       "kind": "note",

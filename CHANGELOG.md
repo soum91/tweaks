@@ -1,5 +1,10 @@
 # Changelog
 
+## Harbor 0.1.2 · 2026-12-30
+
+Removed the decorative divider after the fourth pinned app and its setting. Old saved divider preferences are ignored. All six slots remain pinned apps in one group. Recent-app suggestions are unimplemented. Verified local mock layout, capacity, scaling and rollback regressions, including an old enabled divider preference. Physical update behavior remains unverified.
+
+
 ## Daybreak Native 0.3.0 (1) development target · 2026-12-30
 
 Added a native iPhone app with EventKit Calendar preview and an explicit Apply request through the original Sleep writer. Replaced shared preferences and Darwin notification request transport with in-process callbacks. Preserved next-day validation, enabled-alarm checks, recurring schedule comparison and save read-back. Added runtime version/build display and Copy, Share and native Save diagnostics. Added an unsigned/ad-hoc IPA build workflow. iOS 27.2 service permission, locked execution, Clock/Watch propagation and physical diagnostic export remain unverified. No device-ready release is claimed.

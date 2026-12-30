@@ -26,9 +26,9 @@ function run(width=360,stock=4,fail='',duo=false,nested=false){
  assert.equal(cols,6);assert.equal(model.maxNumberOfIcons(),6);assert.equal(model.numberOfFreeSlots(),2);
  const other={isEqual_:()=>false};for(const f of Object.values(hooks))assert.equal(f(other,()=>17),17);
  if(nested) assert(apps.slice(0,4).every(x=>x.scale*60<=44.01));
- count=6;tick();assert.equal(model.numberOfFreeSlots(),0);assert.equal(bar.frame[0],Math.round(nested?200:width*4/6));
+ count=6;tick();assert.equal(model.numberOfFreeSlots(),0);assert(!bar,"Six pinned apps must stay in one group even with an old divider preference");
  assert(apps.every(x=>x.scale<=.8&&x.scale*60<width/6));
- prefs.divider=false;prefs.size=65;refresh();assert(!bar);assert.equal(apps[3].scale,.65);
+ prefs.size=65;refresh();assert(!bar);assert.equal(apps[3].scale,.65);
  count=4;tick(); assert.equal(apps[5].scale,1);
  toggle(false);assert.equal(cols,4);assert.equal(model.maxNumberOfIcons(),4);assert(apps.every(x=>x.scale===1));
  toggle(true);assert.equal(cols,6);toggle(false);
@@ -36,4 +36,4 @@ function run(width=360,stock=4,fail='',duo=false,nested=false){
 for(let w=270;w<=450;w++)run(w);
 run(360,4,'',false,true);run(260);run(350,5);run(370,4,'',true);
 for(const fail of ['layout','gridSize','maxNumberOfIcons','numberOfFreeSlots'])run(360,4,fail);
-console.log('Harbor mock tests passed: 181 widths, exclusions, failed setters/hooks, capacity, divider, scale, restore and re-enable');
+console.log('Harbor mock tests passed: 181 widths, exclusions, failed setters/hooks, capacity, stale divider preference, scale, restore and re-enable');

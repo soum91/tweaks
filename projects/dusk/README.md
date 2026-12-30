@@ -6,9 +6,9 @@ Enter weekday start times like `09:15 11:30` and optional overrides like `2027-0
 
 Ported from [Daybreak’s planner](https://github.com/soum91/daybreak/blob/55643eaaf422c1ef14795c237ecf57e07c066358/tweak/DBPlanner.m). Run `node daybreak.test.cjs` for package and simulated display tests. Untested on device.
 
-# Harbor 0.1.1 for jinsb
+# Harbor 0.1.2 for jinsb
 
-Add https://raw.githubusercontent.com/soum91/tweaks/main/projects/dusk/public/ in jinsb Sources. Refresh if already added. Install Harbor. Start with a stock four-app iPhone dock and Atria off. Keep jinsb running. Enable Harbor, then drag two more apps into the dock. The fourth and fifth icons are separated by an optional divider. Maximum icon scale defaults to 76%. Harbor measures the spacing between icons and shrinks apps and folders together to keep a gap.
+Add https://raw.githubusercontent.com/soum91/tweaks/main/projects/dusk/public/ in jinsb Sources. Refresh if already added. Install Harbor. Start with a stock four-app iPhone dock and Atria off. Keep jinsb running. Enable Harbor, then drag two more apps into the dock. All six slots are pinned apps in one group. Version 0.1.2 removes the decorative fourth-slot divider, including when an older installation saved it as enabled. Maximum icon scale defaults to 76%. Harbor measures the spacing between icons and shrinks apps and folders together to keep a gap.
 
 All six apps are pinned. This uses the Home Screen dock only. There are no automatic recents or in-app gestures. This experimental version targets portrait iPhones. It has only been tested with a simulated dock. The system may refuse drops or rearrange icons if the session ends. Move the last two apps out before switching off or ending jinsb. Check the log for Harbor messages if the layout stays unchanged. Avoid running other dock layout tweaks at the same time.
 

@@ -69,17 +69,6 @@
       if (!same(current,applied)) view.setTransform_(applied);
     }
     for (const [id,e] of s.saved) if (!keep.has(id)) { restore(e); s.saved.delete(id); }
-    if (pref("divider") && items.length===6) {
-      const x=(items[3].x+items[4].x)/2, y=items[3].y;
-      if (!s.bar) {
-        s.bar=cls("UIView").alloc().initWithFrame_([0,0,1,34]);
-        s.bar.setUserInteractionEnabled_(false);
-        s.bar.setBackgroundColor_(cls("UIColor").separatorColor());
-        s.list.addSubview_(s.bar);
-        whenGone(s.bar,"setHidden:",1);
-      }
-      s.bar.setFrame_([Math.round(x),y-17,1,34]);
-    } else if (s.bar) { s.bar.removeFromSuperview(); s.bar=null; }
     if (s.last!==count) {
       say(count+" dock items, pitch "+pitch.toFixed(1)+", scale "+scale.toFixed(2));
       s.last=count;
@@ -90,7 +79,6 @@
     const s=state; state=null;
     if (!s) return;
     const safely = fn => { try { fn(); } catch(e) { say("reset: "+e); } };
-    safely(()=>{ if (s.bar) s.bar.removeFromSuperview(); });
     for (const e of s.saved.values()) safely(()=>restore(e));
     safely(()=>s.config.setNumberOfPortraitColumns_(4));
     safely(()=>layout(s.list));
@@ -109,7 +97,7 @@
             grid[0]!==4 || grid[1]!==1 || model.maxNumberOfIcons()!==4 ||
             model.numberOfIcons()>4 || list.bounds()[2]<270) throw Error("expected stock 4 x 1 dock. Disable Atria first");
         capacityHooks();
-        state={list,model,config,misses:0,saved:new Map(),bar:null};
+        state={list,model,config,misses:0,saved:new Map()};
         whenGone(config,"setNumberOfPortraitColumns:",4);
         config.setNumberOfPortraitColumns_(6);
         layout(list);
