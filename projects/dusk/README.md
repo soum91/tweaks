@@ -1,3 +1,11 @@
+# Harbor 0.1.0 for jinsb
+
+Add https://raw.githubusercontent.com/soum91/tweaks/main/projects/dusk/public/ in jinsb Sources. Refresh if already added. Install Harbor. Start with a stock four-app iPhone dock and Atria off. Keep jinsb running. Enable Harbor, then drag two more apps into the dock. The fourth and fifth icons are separated by an optional divider. Icon scale defaults to 80%.
+
+All six apps are pinned. This uses the Home Screen dock only. There are no automatic recents or in-app gestures. This experimental version targets portrait iPhones. It has only been tested with a simulated dock. The system may refuse drops or rearrange icons if the session ends. Move the last two apps out before switching off or ending jinsb. Check the log for Harbor messages if the layout stays unchanged. Avoid running other dock layout tweaks at the same time.
+
+Run `node harbor.test.cjs` for the simulated layout and package checks.
+
 # Dusk 0.1.0 for jinsb
 
 Dusk hides Home Screen labels and page dots from 22:00 until 07:00 local time by default. Set either feature independently. Equal start and end hours enable all-day mode. The start hour is inclusive and the end hour exclusive.

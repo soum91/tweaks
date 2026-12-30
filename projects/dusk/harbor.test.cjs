@@ -1,0 +1,32 @@
+const vm=require('node:vm'),fs=require('node:fs'),assert=require('node:assert/strict');
+const entry=require('./public/repo.json').packages.find(e=>e.id==='dev.dusk.harbor');
+const data=fs.readFileSync('public/'+entry.file);
+assert.equal(require('node:crypto').createHash('sha256').update(data).digest('hex'),entry.sha256);
+const pkg=JSON.parse(data);
+assert.equal(pkg.script,fs.readFileSync('source/tweaks/Harbor/tweak.js','utf8'));
+function run(width=360,stock=4,fail='',duo=false){
+ let cols=stock,tick,toggle,refresh,bar,count=4;
+ const logs=[],hooks={},prefs={size:80,divider:true};
+ const config={numberOfPortraitColumns:()=>cols,numberOfPortraitRows:()=>1,setNumberOfPortraitColumns_:v=>{if(fail!=='layout')cols=v}};
+ const model={isEqual_:x=>x===model,numberOfIcons:()=>count};
+ for(const [key,fn] of Object.entries({gridSize:()=>[4,1],maxNumberOfIcons:()=>4,numberOfFreeSlots:()=>4-count}))
+   model[key]=()=>hooks[key]?hooks[key](model,fn):fn();
+ const apps=Array.from({length:6},(_,i)=>({scale:1,hash:()=>i,center:()=>[(i+.5)*width/6,34],isKindOfClass_:()=>true,respondsToSelector_:()=>true,iconContentScale(){return this.scale},setIconContentScale_(x){this.scale=x}}));
+ const list={window:()=>true,iconLocation:()=>'SBIconLocationDock',model:()=>model,layout:()=>({layoutConfiguration:()=>config}),bounds:()=>[0,0,width,68],subviews:()=>apps.slice(0,count),setIconsNeedLayout(){},layoutIconsNow(){},addSubview_(v){bar=v}};
+ const ctx={device:{duo,model:'iPhone18,3'},log:x=>logs.push(x),pref:k=>prefs[k],onSwitch:f=>toggle=f,onPrefs:f=>refresh=f,every:(s,f)=>tick=f,whenGone(){},views:()=>[{iconLocation:()=>'SBIconLocationRoot'},list],hook:(c,k,f)=>{if(k===fail)return false;assert(!hooks[k]);hooks[k]=f;return true},
+ cls:()=>({separatorColor:()=>1,alloc:()=>({initWithFrame_:()=>({setUserInteractionEnabled_(){},setBackgroundColor_(){},setFrame_(v){this.frame=v},removeFromSuperview(){bar=null}})})})};
+ vm.runInNewContext(pkg.script,ctx);
+ if(stock!==4 || fail || duo || width<270){assert.equal(cols,stock);assert.equal(model.maxNumberOfIcons(),4);assert(!logs.some(x=>x.includes('confirmed')));return}
+ assert.equal(cols,6);assert.equal(model.maxNumberOfIcons(),6);assert.equal(model.numberOfFreeSlots(),2);
+ const other={isEqual_:()=>false};for(const f of Object.values(hooks))assert.equal(f(other,()=>17),17);
+ count=6;tick();assert.equal(model.numberOfFreeSlots(),0);assert.equal(bar.frame[0],Math.round(width*4/6));
+ assert(apps.every(x=>x.scale<=.8&&x.scale*60<width/6));
+ prefs.divider=false;prefs.size=65;refresh();assert(!bar);assert.equal(apps[3].scale,.65);
+ count=4;tick(); assert.equal(apps[5].scale,1);
+ toggle(false);assert.equal(cols,4);assert.equal(model.maxNumberOfIcons(),4);assert(apps.every(x=>x.scale===1));
+ toggle(true);assert.equal(cols,6);toggle(false);
+}
+for(let w=270;w<=450;w++)run(w);
+run(260);run(350,5);run(370,4,'',true);
+for(const fail of ['layout','gridSize','maxNumberOfIcons','numberOfFreeSlots'])run(360,4,fail);
+console.log('Harbor mock tests passed: 181 widths, exclusions, failed setters/hooks, capacity, divider, scale, restore and re-enable');

@@ -1,6 +1,6 @@
 {
  "name": "Dusk",
- "description": "Scheduled Home Screen customization for jinsb.",
+ "description": "Harbor six-icon dock and scheduled Home Screen customization.",
  "packages": [
   {
    "id": "dev.dusk.homescreen",
@@ -10,6 +10,16 @@
    "section": "Home Screen",
    "file": "packages/dev.dusk.homescreen-0.1.0.json",
    "sha256": "cdd6b44035bbeeb03777c5665ccf2234e8551bb2e646976edbe47499cbf1735a"
+  },
+  {
+   "id": "dev.dusk.harbor",
+   "name": "Harbor",
+   "version": "0.1.0",
+   "description": "Experimental six-app iPhone dock with compact icons and a 4 + 2 divider. All six apps are pinned. Turn off Atria first. Move extra apps out before disabling.",
+   "section": "Dock",
+   "only": "bar",
+   "file": "packages/dev.dusk.harbor-0.1.0.json",
+   "sha256": "251378ed2102b714db75aac36f87bb81b5c9c80c1b52df042f5f1154884327cc"
   }
  ]
 }

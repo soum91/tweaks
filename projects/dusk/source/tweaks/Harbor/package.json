@@ -1,0 +1,9 @@
+{
+ "id":"dev.dusk.harbor","name":"Harbor","version":"0.1.0","only":"bar","section":"Dock",
+ "description":"Experimental six-app iPhone dock with compact icons and a 4 + 2 divider. All six apps are pinned. Turn off Atria first. Move extra apps out before disabling.",
+ "prefs":[
+  {"key":"size","title":"Icon scale (%)","kind":"slider","min":65,"max":90,"step":1,"default":80},
+  {"key":"divider","title":"Divider after fourth app","kind":"switch","default":true},
+  {"kind":"note","title":"Use the regular iPhone dock. Drag in apps five and six yourself. Remove them before disabling or closing jinsb."}
+ ]
+}
