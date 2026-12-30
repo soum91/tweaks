@@ -36,10 +36,19 @@
       "name": "Daybreak Native",
       "bundleIdentifier": "com.soum91.daybreak.native27",
       "developerName": "soum91",
-      "subtitle": "Native Sleep compatibility build",
-      "localizedDescription": "Calendar-based wake planning and a manual native next-wake Apply request. Experimental. iPhone 17 Sleep-service access, locked execution and Watch propagation are unverified. Requires signing.",
+      "subtitle": "Automatic Calendar wake requests",
+      "localizedDescription": "Automatically calculates tomorrow’s wake time from Calendar and submits a native next-only Sleep update after noon. Runs on activation, Calendar changes, foreground checks and available background refresh. Open once and grant full Calendar access. Background timing is controlled by iOS. Native Sleep service acceptance, locked writes and Watch propagation on iPhone 17 remain unverified.",
       "iconURL": "https://github.com/soum91/daybreak/releases/download/v0.1.21/Daybreak.png",
       "versions": [
+        {
+          "version": "0.4.0",
+          "buildVersion": "3",
+          "date": "2026-12-30",
+          "size": 78975,
+          "downloadURL": "https://raw.githubusercontent.com/soum91/tweaks/main/projects/daybreak27/dist/Daybreak-Native-0.4.0-3.ipa",
+          "minOSVersion": "17.0",
+          "localizedDescription": "Default-on automatic Calendar planning and native wake requests, background refresh registration, persisted configuration and separate attempt/verified-result tracking. Compilation and simulator UI verified. Device write access remains unverified."
+        },
         {
           "version": "0.3.1",
           "buildVersion": "2",
@@ -59,10 +68,10 @@
           "localizedDescription": "Native Calendar planner and original Sleep writer with save read-back. Device access remains unverified."
         }
       ],
-      "version": "0.3.1",
+      "version": "0.4.0",
       "versionDate": "2026-12-30",
-      "downloadURL": "https://raw.githubusercontent.com/soum91/tweaks/main/projects/daybreak27/dist/Daybreak-Native-0.3.1-2.ipa",
-      "size": 73155
+      "downloadURL": "https://raw.githubusercontent.com/soum91/tweaks/main/projects/daybreak27/dist/Daybreak-Native-0.4.0-3.ipa",
+      "size": 78975
     }
   ],
   "news": []
