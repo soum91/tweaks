@@ -10,7 +10,7 @@ else
 fi
 out="$PWD/build/Payload/Daybreak.app"
 mkdir -p "$out"
-xcrun --sdk "$platform" clang $target -isysroot "$sdk"   -fobjc-arc -fblocks -Wall -Wextra -Werror=implicit-function-declaration   -framework UIKit -framework Foundation -framework EventKit -framework HealthKit   -framework CoreFoundation main.m DBNativeSleep.m DBPlanner.m -o "$out/Daybreak"
+xcrun --sdk "$platform" clang $target -isysroot "$sdk"   -fobjc-arc -fblocks -Wall -Wextra -Werror=implicit-function-declaration   -framework CoreGraphics -framework UIKit -framework Foundation -framework EventKit -framework HealthKit   -framework CoreFoundation main.m DBNativeSleep.m DBPlanner.m -o "$out/Daybreak"
 python3 - "$out/Info.plist" <<'PY'
 import plistlib,sys
 info={
