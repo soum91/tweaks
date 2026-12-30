@@ -1,5 +1,10 @@
 # Changelog
 
+## Harbor 0.2.0 · 2026-12-30
+
+Added two separate recent-app buttons beside the six pinned dock slots. Captures foreground apps while the host runs, optionally consumes recent-display controller events, filters direct pinned apps and duplicates, and opens selected apps through SpringBoard. Reserves right-side space by scaling the pinned list and matches recent-icon sizes. Restores views on explicit disable. Added compatibility guards and mock regression tests for ordering, taps, filtering, geometry and cleanup. Recents start empty each host session. Native historical seeding, in-app gestures and iPhone 17 device verification remain outstanding. Abrupt host termination may leave the pinned-list scale until a system redraw.
+
+
 ## Harbor 0.1.2 · 2026-12-30
 
 Removed the decorative divider after the fourth pinned app and its setting. Old saved divider preferences are ignored. All six slots remain pinned apps in one group. Recent-app suggestions are unimplemented. Verified local mock layout, capacity, scaling and rollback regressions, including an old enabled divider preference. Physical update behavior remains unverified.

@@ -6,13 +6,17 @@ Enter weekday start times like `09:15 11:30` and optional overrides like `2027-0
 
 Ported from [Daybreak’s planner](https://github.com/soum91/daybreak/blob/55643eaaf422c1ef14795c237ecf57e07c066358/tweak/DBPlanner.m). Run `node daybreak.test.cjs` for package and simulated display tests. Untested on device.
 
-# Harbor 0.1.2 for jinsb
+# Harbor 0.2.0 for jinsb
 
-Add https://raw.githubusercontent.com/soum91/tweaks/main/projects/dusk/public/ in jinsb Sources. Refresh if already added. Install Harbor. Start with a stock four-app iPhone dock and Atria off. Keep jinsb running. Enable Harbor, then drag two more apps into the dock. All six slots are pinned apps in one group. Version 0.1.2 removes the decorative fourth-slot divider, including when an older installation saved it as enabled. Maximum icon scale defaults to 76%. Harbor measures the spacing between icons and shrinks apps and folders together to keep a gap.
+Refresh the Dusk source in jinsb, open Harbor and install its update. Package updates take effect after fully closing jinsb, reopening it and injecting again. Move extra pinned apps out before ending the old session.
 
-All six apps are pinned. This uses the Home Screen dock only. There are no automatic recents or in-app gestures. This experimental version targets portrait iPhones. It has only been tested with a simulated dock. The system may refuse drops or rearrange icons if the session ends. Move the last two apps out before switching off or ending jinsb. Check the log for Harbor messages if the layout stays unchanged. Avoid running other dock layout tweaks at the same time.
+Six pinned dock slots remain available. The Show two recent apps switch adds a separate pair of tappable app buttons on the right. The pinned group scales down to reserve room and both groups use matching icon sizes. Recents are populated as apps are used while the host runs. Session history starts empty and is held in memory. Apps pinned directly in the dock are excluded. Apps inside pinned folders remain eligible for recents.
 
-Run `node harbor.test.cjs` for the simulated layout and package checks.
+Foreground sampling runs every two seconds. When available, the existing recent-display controller event supplies additional updates. No app-switcher singleton is initialized. A missing foreground, app-launch or icon-image interface leaves the six pinned slots active and logs a local compatibility message.
+
+Tested with mocked SpringBoard objects for recent ordering, duplicate suppression, filtering, launch actions, unrelated controls, display geometry, disabled recents, missing interfaces and explicit cleanup. Physical iPhone 17/iOS 27.2 behavior remains unverified. In-app dock gestures are unimplemented. Turn recents off before ending the host to restore the pinned list transform. Abrupt host termination may leave its scale in place until SpringBoard reconstructs the view.
+
+Run `node harbor.test.cjs` and `node harbor-recents.test.cjs`.
 
 # Dusk 0.1.0 for jinsb
 

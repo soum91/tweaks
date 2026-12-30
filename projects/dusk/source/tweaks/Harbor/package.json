@@ -1,10 +1,10 @@
 {
   "id": "dev.dusk.harbor",
   "name": "Harbor",
-  "version": "0.1.2",
+  "version": "0.2.0",
   "only": "bar",
   "section": "Dock",
-  "description": "Six pinned iPhone dock slots with compact icons in one group. Turn off Atria first. Move extra apps out before disabling.",
+  "description": "Six pinned dock slots plus two separate recent-app buttons. Recents populate as apps are used while jinsb runs. Keep Atria disabled.",
   "prefs": [
     {
       "key": "size",
@@ -14,6 +14,12 @@
       "max": 90,
       "step": 1,
       "default": 76
+    },
+    {
+      "key": "recents",
+      "title": "Show two recent apps",
+      "kind": "switch",
+      "default": true
     },
     {
       "kind": "note",

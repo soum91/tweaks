@@ -6,7 +6,7 @@ const pkg=JSON.parse(data);
 assert.equal(pkg.script,fs.readFileSync('source/tweaks/Harbor/tweak.js','utf8'));
 function run(width=360,stock=4,fail='',duo=false,nested=false){
  let cols=stock,tick,toggle,refresh,bar,count=4;
- const logs=[],hooks={},prefs={size:80,divider:true};
+ const logs=[],hooks={},prefs={size:80,divider:true,recents:false};
  const config={numberOfPortraitColumns:()=>cols,numberOfPortraitRows:()=>1,setNumberOfPortraitColumns_:v=>{if(fail!=='layout')cols=v}};
  const model={isEqual_:x=>x===model,numberOfIcons:()=>count};
  for(const [key,fn] of Object.entries({gridSize:()=>[4,1],maxNumberOfIcons:()=>4,numberOfFreeSlots:()=>4-count}))
