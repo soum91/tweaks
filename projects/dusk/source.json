@@ -41,6 +41,15 @@
       "iconURL": "https://github.com/soum91/daybreak/releases/download/v0.1.21/Daybreak.png",
       "versions": [
         {
+          "version": "0.4.1",
+          "buildVersion": "5",
+          "date": "2026-12-30",
+          "size": 80123,
+          "downloadURL": "https://raw.githubusercontent.com/soum91/tweaks/main/projects/daybreak27/dist/Daybreak-Native-0.4.1-5.ipa",
+          "minOSVersion": "17.0",
+          "localizedDescription": "Replace generic native_schedule_unavailable with precise service errors and fresh schedule-state diagnostics. Invalidate stale previews when settings change and defer automatic submissions while typing. The native alarm write failure remains under investigation."
+        },
+        {
           "version": "0.4.0",
           "buildVersion": "3",
           "date": "2026-12-30",
@@ -68,10 +77,10 @@
           "localizedDescription": "Native Calendar planner and original Sleep writer with save read-back. Device access remains unverified."
         }
       ],
-      "version": "0.4.0",
+      "version": "0.4.1",
       "versionDate": "2026-12-30",
-      "downloadURL": "https://raw.githubusercontent.com/soum91/tweaks/main/projects/daybreak27/dist/Daybreak-Native-0.4.0-3.ipa",
-      "size": 78975
+      "downloadURL": "https://raw.githubusercontent.com/soum91/tweaks/main/projects/daybreak27/dist/Daybreak-Native-0.4.1-5.ipa",
+      "size": 80123
     }
   ],
   "news": []
