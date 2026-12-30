@@ -1,0 +1,40 @@
+{
+ "id": "dev.dusk.homescreen",
+ "name": "Dusk",
+ "version": "0.1.0",
+ "description": "Automatically simplify your Home Screen during selected local hours. Equal hours mean all day.",
+ "section": "Home Screen",
+ "prefs": [
+  {
+   "key": "start",
+   "title": "Start hour (24-hour clock)",
+   "kind": "slider",
+   "min": 0,
+   "max": 23,
+   "step": 1,
+   "default": 22
+  },
+  {
+   "key": "end",
+   "title": "End hour (24-hour clock)",
+   "kind": "slider",
+   "min": 0,
+   "max": 23,
+   "step": 1,
+   "default": 7
+  },
+  {
+   "key": "labels",
+   "title": "Hide icon labels",
+   "kind": "switch",
+   "default": true
+  },
+  {
+   "key": "dots",
+   "title": "Hide page dots",
+   "kind": "switch",
+   "default": true
+  }
+ ],
+ "script": "(() => {\n  let enabled = true, labels = false, dots = false;\n  function hour(key, fallback) {\n    const n = Number(pref(key) ?? fallback);\n    return Number.isInteger(n) && n >= 0 && n <= 23 ? n : fallback;\n  }\n  function update() {\n    const h = new Date().getHours();\n    const a = hour(\"start\",22), b = hour(\"end\",7);\n    const active = enabled && (a === b || (a < b ? h >= a && h < b : h >= a || h < b));\n    const hideLabels = active && Boolean(pref(\"labels\") ?? true);\n    const hideDots = active && Boolean(pref(\"dots\") ?? true);\n    if (hideLabels || labels) {\n      for (const icon of views(\"SBIconView\")) {\n        icon.setIconLabelAlpha_(hideLabels ? 0 : 1);\n      }\n      labels = hideLabels;\n    }\n    if (hideDots || dots) {\n      for (const control of views(\"SBIconListPageControl\")) {\n        if (Boolean(control.isHidden()) !== hideDots) control.setHidden_(hideDots);\n      }\n      dots = hideDots;\n    }\n  }\n  onSwitch(value => { enabled = Boolean(value); update(); });\n  onPrefs(update);\n  every(15, () => { if (enabled) update(); });\n  update();\n})();\n"
+}
