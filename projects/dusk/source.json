@@ -1,0 +1,37 @@
+{
+  "name": "Dusk • jinsb",
+  "subtitle": "jinsb and the Dusk source",
+  "description": "Home Screen customization for iOS 27.0–27.2.1. This unsigned app comes directly from 34306. Requires a signer that preserves arm64e. Dusk is a separate optional tweak. Add this URL in jinsb Sources for scheduled icon labels and page dots:\n\nhttps://raw.githubusercontent.com/soum91/tweaks/main/projects/dusk/public/",
+  "sourceURL": "https://raw.githubusercontent.com/soum91/tweaks/main/projects/dusk/source.json",
+  "website": "https://github.com/soum91/tweaks/tree/main/projects/dusk",
+  "iconURL": "https://raw.githubusercontent.com/34306/jinsb/1.0.8/jinsb/Assets.xcassets/AppIcon.appiconset/AppIcon-1024.png",
+  "tintColor": "#7768DE",
+  "apps": [
+    {
+      "name": "jinsb",
+      "developerName": "34306",
+      "bundleIdentifier": "com.34306.jinsb",
+      "subtitle": "Home Screen customization",
+      "localizedDescription": "Home Screen customization for iOS 27.0–27.2.1. This unsigned app comes directly from 34306. Requires a signer that preserves arm64e. Dusk is a separate optional tweak. Add this URL in jinsb Sources for scheduled icon labels and page dots:\n\nhttps://raw.githubusercontent.com/soum91/tweaks/main/projects/dusk/public/",
+      "iconURL": "https://raw.githubusercontent.com/34306/jinsb/1.0.8/jinsb/Assets.xcassets/AppIcon.appiconset/AppIcon-1024.png",
+      "tintColor": "#7768DE",
+      "category": "utilities",
+      "version": "1.0.8",
+      "versionDate": "2026-12-30",
+      "size": 2924640,
+      "downloadURL": "https://github.com/34306/jinsb/releases/download/1.0.8/jinsb.ipa",
+      "versions": [
+        {
+          "version": "1.0.8",
+          "date": "2026-12-30",
+          "size": 2924640,
+          "downloadURL": "https://github.com/34306/jinsb/releases/download/1.0.8/jinsb.ipa",
+          "minOSVersion": "27.0",
+          "maxOSVersion": "27.2.1",
+          "localizedDescription": "Official unsigned build. Includes a fix for model file mismatches."
+        }
+      ]
+    }
+  ],
+  "news": []
+}
