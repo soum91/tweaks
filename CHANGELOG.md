@@ -1,5 +1,10 @@
 # Changelog
 
+## Daybreak Native 0.4.1 (4) · 2026-12-30
+
+Split the generic native_schedule_unavailable error into native model read errors, missing model/schedule objects, missing schedule/enabled methods and disabled-or-empty schedules. A fresh native schedule read reports enabled/occurrence flags or error domain/code, including underlying error codes. No schedule values or event titles are added to error diagnostics. This diagnoses the reported iPhone 17 failure; a successful native Sleep write is still outstanding. Automatic triggers from 0.4.0 remain enabled.
+
+
 ## Harbor 0.2.1 · 2026-12-30
 
 Preserve six-slot capacity across temporary missing icon views and replaced dock layout configurations. Synchronize the native dock grid through its setter, scope layout hooks to the managed dock, and retain six-slot state when disabled while more than four apps remain pinned. Suspend recents during icon launch and editing. Stop toggling the list transform merely to measure geometry, and recover the known previous-version list scale on startup. Added regression coverage for missing icon views over multiple ticks, editing, configuration repair, launches and disabling with six pins. Device verification remains pending.

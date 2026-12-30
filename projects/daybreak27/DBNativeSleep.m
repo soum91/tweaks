@@ -22,6 +22,33 @@ static void DBNSStatus(const char *result) {
     });
 }
 
+static id DBNSCallWithError(id object, NSString *name, NSError **error);
+static BOOL DBNSBool(id object, NSString *name, BOOL *value);
+
+static void DBNSFailure(NSString *code, NSError *error) {
+    NSMutableString *message = [code mutableCopy];
+    for (NSUInteger depth = 0; error && depth < 3; depth++) {
+        [message appendFormat:@" | %@ %ld", error.domain, (long)error.code];
+        error = error.userInfo[NSUnderlyingErrorKey];
+    }
+    DBNSStatus(message.UTF8String);
+}
+
+// A fresh native read distinguishes a service error from a disabled cached model.
+static void DBNSExplainSchedule(id store, NSString *reason) {
+    NSError *error = nil;
+    id schedule = DBNSCallWithError(store, @"currentSleepScheduleWithError:", &error);
+    if (error) { DBNSFailure(reason, error); return; }
+    if (!schedule) { DBNSFailure([reason stringByAppendingString:@" | fresh_schedule_nil"], nil); return; }
+    BOOL enabled = NO, occurrences = NO;
+    BOOL enabledAPI = DBNSBool(schedule, @"isEnabled", &enabled);
+    BOOL occurrenceAPI = DBNSBool(schedule, @"hasOccurrences", &occurrences);
+    NSString *detail = [NSString stringWithFormat:@"%@ | fresh_enabled_%@ | fresh_occurrences_%@",
+        reason, enabledAPI ? (enabled ? @"yes" : @"no") : @"unknown",
+        occurrenceAPI ? (occurrences ? @"yes" : @"no") : @"unknown"];
+    DBNSFailure(detail, nil);
+}
+
 static id DBNSPreference(NSString *key) {
     @synchronized (DBNSPrefs) {
         return [key isEqualToString:@"nativeSleepRequest"] ? DB27Request : nil;
@@ -206,9 +233,16 @@ static BOOL DBNSProcessOneRequest(void) {
         id model = DBNSCallWithError(store, @"sleepScheduleModelWithError:", &error);
         id schedule = DBNSGet(model, @"sleepSchedule");
         BOOL enabled = NO;
-        if (error || !schedule || !DBNSBool(schedule, @"isEnabledAndHasOccurrences", &enabled) || !enabled) {
-            DBNSStatus("native_schedule_unavailable"); return NO;
+        if (error) { DBNSFailure(@"native_model_read_error", error); return NO; }
+        if (!model) { DBNSExplainSchedule(store, @"native_model_nil"); return NO; }
+        if (!DBNSMethod(model, @"sleepSchedule", 0, '@')) {
+            DBNSFailure(@"native_schedule_getter_missing", nil); return NO;
         }
+        if (!schedule) { DBNSExplainSchedule(store, @"native_schedule_nil"); return NO; }
+        if (!DBNSBool(schedule, @"isEnabledAndHasOccurrences", &enabled)) {
+            DBNSExplainSchedule(store, @"native_enabled_method_missing"); return NO;
+        }
+        if (!enabled) { DBNSExplainSchedule(store, @"native_schedule_disabled_or_empty"); return NO; }
         id resolved = DBNSGetOne(model, @"upcomingResolvedOccurrenceAfterDate:", now);
         id alarmEvent = DBNSGet(resolved, @"wakeUpEvent");
         NSDate *originalWake = DBNSGet(alarmEvent, @"dueDate");

@@ -17,7 +17,7 @@ info={
  'CFBundleIdentifier':'com.soum91.daybreak.native27',
  'CFBundleName':'Daybreak Native','CFBundleDisplayName':'Daybreak Native',
  'CFBundleExecutable':'Daybreak','CFBundlePackageType':'APPL',
- 'CFBundleShortVersionString':'0.4.0','CFBundleVersion':'3',
+ 'CFBundleShortVersionString':'0.4.1','CFBundleVersion':'4',
  'CFBundleIcons':{'CFBundlePrimaryIcon':{'CFBundleIconFiles':['AppIcon60x60'],'UIPrerenderedIcon':True}},
  'UIBackgroundModes':['fetch'],
  'BGTaskSchedulerPermittedIdentifiers':['com.soum91.daybreak.native27.refresh'],
@@ -32,4 +32,4 @@ with open(sys.argv[1],'wb') as f: plistlib.dump(info,f)
 PY
 xcrun swift Icon.swift "$out"
 codesign --force --sign - "$out"
-(cd build && zip -qr Daybreak-Native-0.4.0-3.ipa Payload)
+(cd build && zip -qr Daybreak-Native-0.4.1-4.ipa Payload)
