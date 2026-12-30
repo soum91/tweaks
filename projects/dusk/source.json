@@ -41,6 +41,15 @@
       "iconURL": "https://github.com/soum91/daybreak/releases/download/v0.1.21/Daybreak.png",
       "versions": [
         {
+          "version": "0.3.1",
+          "buildVersion": "2",
+          "date": "2026-12-30",
+          "downloadURL": "https://raw.githubusercontent.com/soum91/tweaks/main/projects/daybreak27/dist/Daybreak-Native-0.3.1-2.ipa",
+          "size": 73155,
+          "minOSVersion": "17.0",
+          "localizedDescription": "Fix invisible button titles and collapsed controls. Include the Daybreak sunrise icon. All five controls checked in simulator. Native Sleep access on iPhone 17 remains unverified."
+        },
+        {
           "version": "0.3.0",
           "buildVersion": "1",
           "date": "2026-12-30",
@@ -50,10 +59,10 @@
           "localizedDescription": "Native Calendar planner and original Sleep writer with save read-back. Device access remains unverified."
         }
       ],
-      "version": "0.3.0",
+      "version": "0.3.1",
       "versionDate": "2026-12-30",
-      "downloadURL": "https://raw.githubusercontent.com/soum91/tweaks/main/projects/daybreak27/dist/Daybreak-Native-0.3.0-1.ipa",
-      "size": 33248
+      "downloadURL": "https://raw.githubusercontent.com/soum91/tweaks/main/projects/daybreak27/dist/Daybreak-Native-0.3.1-2.ipa",
+      "size": 73155
     }
   ],
   "news": []
