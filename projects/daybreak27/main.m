@@ -12,6 +12,7 @@
 @property NSDate *plannedAt;
 @property UIButton *applyButton;
 @property BOOL requestOutstanding;
+@property NSMutableArray<UIButton *> *actionButtons;
 @end
 
 @implementation DB27ViewController
@@ -21,9 +22,16 @@
 }
 - (UIButton *)button:(NSString *)title action:(SEL)action {
     UIButton *button = [UIButton buttonWithType:UIButtonTypeSystem];
-    button.configuration = [UIButtonConfiguration borderedButtonConfiguration];
-    button.configuration.title = title;
+    UIButtonConfiguration *configuration = [UIButtonConfiguration borderedButtonConfiguration];
+    configuration.title = title;
+    configuration.baseForegroundColor = UIColor.labelColor;
+    configuration.contentInsets = NSDirectionalEdgeInsetsMake(12, 14, 12, 14);
+    button.configuration = configuration;
+    [button.heightAnchor constraintGreaterThanOrEqualToConstant:48].active = YES;
+    [button setContentCompressionResistancePriority:UILayoutPriorityRequired forAxis:UILayoutConstraintAxisVertical];
     [button addTarget:self action:action forControlEvents:UIControlEventTouchUpInside];
+    [self.actionButtons addObject:button];
+    button.accessibilityIdentifier = title;
     return button;
 }
 - (UITextField *)field:(NSString *)placeholder value:(NSString *)value {
@@ -31,13 +39,16 @@
     field.placeholder = placeholder;
     field.text = value;
     field.borderStyle = UITextBorderStyleRoundedRect;
+    [field.heightAnchor constraintGreaterThanOrEqualToConstant:44].active = YES;
     return field;
 }
 - (void)viewDidLoad {
     [super viewDidLoad];
     self.title = @"Daybreak";
+    self.navigationItem.largeTitleDisplayMode = UINavigationItemLargeTitleDisplayModeNever;
     self.view.backgroundColor = UIColor.systemBackgroundColor;
     self.events = [EKEventStore new];
+    self.actionButtons = [NSMutableArray array];
     UIStackView *stack = [UIStackView new];
     stack.axis = UILayoutConstraintAxisVertical;
     stack.spacing = 10;
@@ -76,6 +87,7 @@
         UIDevice.currentDevice.systemVersion, UIDevice.currentDevice.model];
     [stack addArrangedSubview:self.report];
     [self.report.heightAnchor constraintGreaterThanOrEqualToConstant:120].active = YES;
+    self.report.accessibilityIdentifier = @"daybreak.report";
     UIStackView *exports = [[UIStackView alloc] initWithArrangedSubviews:@[
         [self button:@"Copy" action:@selector(copyReport)],
         [self button:@"Share" action:@selector(shareReport)],
@@ -92,6 +104,26 @@
         if ([code isEqual:@"native_request_consumed"]) return;
         strongSelf.requestOutstanding = NO;
         strongSelf.applyButton.enabled = strongSelf.wake != nil;
+    });
+}
+- (void)viewDidAppear:(BOOL)animated {
+    [super viewDidAppear:animated];
+    if (![NSProcessInfo.processInfo.arguments containsObject:@"--verify-ui"]) return;
+    dispatch_after(dispatch_time(DISPATCH_TIME_NOW, NSEC_PER_SEC), dispatch_get_main_queue(), ^{
+        [self.view layoutIfNeeded];
+        NSMutableArray *results = [NSMutableArray array];
+        for (UIButton *button in self.actionButtons) {
+            CGRect frame = [button convertRect:button.bounds toView:self.view];
+            [results addObject:@{
+                @"title": button.configuration.title ?: @"",
+                @"renderedTitle": button.titleLabel.text ?: @"",
+                @"height": @(frame.size.height),
+                @"insideScreen": @(CGRectContainsRect(self.view.bounds, frame))
+            }];
+        }
+        NSData *data = [NSJSONSerialization dataWithJSONObject:results options:0 error:nil];
+        NSURL *documents = [NSFileManager.defaultManager URLsForDirectory:NSDocumentDirectory inDomains:NSUserDomainMask].firstObject;
+        [data writeToURL:[documents URLByAppendingPathComponent:@"ui-verification.json"] atomically:YES];
     });
 }
 - (BOOL)settingsHour:(NSInteger *)hour minute:(NSInteger *)minute lead:(NSInteger *)lead {

@@ -1,5 +1,10 @@
 # Changelog
 
+## Daybreak Native 0.3.1 (2) · 2026-12-30
+
+Assign the completed UIButtonConfiguration to each button so titles render. Enforce 48-point button and 44-point text-field heights and retain action buttons against vertical compression. Bundle the existing Daybreak sunrise icons and declare them in Info.plist. Add simulator checks for all five rendered button titles, touch heights and screen placement, plus a screenshot artifact. Native Sleep service access on iPhone 17 remains unverified.
+
+
 ## Harbor 0.2.0 · 2026-12-30
 
 Added two separate recent-app buttons beside the six pinned dock slots. Captures foreground apps while the host runs, optionally consumes recent-display controller events, filters direct pinned apps and duplicates, and opens selected apps through SpringBoard. Reserves right-side space by scaling the pinned list and matches recent-icon sizes. Restores views on explicit disable. Added compatibility guards and mock regression tests for ordering, taps, filtering, geometry and cleanup. Recents start empty each host session. Native historical seeding, in-app gestures and iPhone 17 device verification remain outstanding. Abrupt host termination may leave the pinned-list scale until a system redraw.
