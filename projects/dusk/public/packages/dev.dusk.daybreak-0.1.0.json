@@ -1,0 +1,85 @@
+{
+ "id": "dev.dusk.daybreak",
+ "name": "Daybreak",
+ "version": "0.1.0",
+ "author": "soum91",
+ "description": "Tomorrow’s wake plan on your Home Screen. Weekly times and dated overrides. Preview only. Does not set alarms or read Calendar.",
+ "section": "Utilities",
+ "only": "bar",
+ "prefs": [
+  {
+   "kind": "note",
+   "title": "Preview only. Set your wake alarm separately. Use 24-hour times separated by spaces, e.g. 09:00 11:30. Blank days use fallback."
+  },
+  {
+   "kind": "text",
+   "key": "dates",
+   "title": "Overrides (YYYY-MM-DD HH:mm or off, separate dates with ;)",
+   "default": ""
+  },
+  {
+   "kind": "slider",
+   "key": "lead",
+   "title": "Preparation minutes",
+   "min": 0,
+   "max": 720,
+   "step": 1,
+   "default": 60
+  },
+  {
+   "kind": "text",
+   "key": "fallback",
+   "title": "Fallback wake time",
+   "default": "08:30"
+  },
+  {
+   "kind": "text",
+   "key": "mon",
+   "title": "Monday starts",
+   "default": ""
+  },
+  {
+   "kind": "text",
+   "key": "tue",
+   "title": "Tuesday starts",
+   "default": ""
+  },
+  {
+   "kind": "text",
+   "key": "wed",
+   "title": "Wednesday starts",
+   "default": ""
+  },
+  {
+   "kind": "text",
+   "key": "thu",
+   "title": "Thursday starts",
+   "default": ""
+  },
+  {
+   "kind": "text",
+   "key": "fri",
+   "title": "Friday starts",
+   "default": ""
+  },
+  {
+   "kind": "text",
+   "key": "sat",
+   "title": "Saturday starts",
+   "default": ""
+  },
+  {
+   "kind": "text",
+   "key": "sun",
+   "title": "Sunday starts",
+   "default": ""
+  },
+  {
+   "kind": "switch",
+   "key": "show",
+   "title": "Show preview on Home Screen",
+   "default": true
+  }
+ ],
+ "script": "(() => {\n  const keys = ['sun','mon','tue','wed','thu','fri','sat'];\n  const pad = n=>String(n).padStart(2,'0');\n  const dayKey = d=>[d.getFullYear(),pad(d.getMonth()+1),pad(d.getDate())].join('-');\n  const time = d=>pad(d.getHours())+':'+pad(d.getMinutes());\n  function plan(now,read) {\n    const day=new Date(now.getFullYear(),now.getMonth(),now.getDate()+1,12);\n    const key=dayKey(day), weekday=keys[day.getDay()];\n    let starts=String(read(weekday)||'').trim(), override=false;\n    for (const row of String(read('dates')||'').split(/[;\\n]/)) {\n      if(!row.trim()) continue;\n      const match=/^(\\d{4}-\\d\\d-\\d\\d)\\s+(.+)$/.exec(row.trim());\n      if(!match || dayKey(new Date(match[1]+'T12:00:00'))!==match[1]) throw Error('Check override date');\n      if(match[1]===key) {\n        if(override) throw Error('Duplicate override');\n        starts=match[2];override=true;\n      }\n    }\n    function local(t) {\n      if(!/^([01]?\\d|2[0-3]):[0-5]\\d$/.test(t)) throw Error('Use HH:mm');\n      const [h,m]=t.split(':').map(Number), d=new Date(day);\n      d.setHours(h,m,0,0);\n      if(d.getHours()!==h || d.getMinutes()!==m || dayKey(d)!==key) throw Error('Skipped clock time');\n      const later=new Date(+d+3600000);\n      if(time(d)===time(later)) throw Error('Ambiguous clock time');\n      return d;\n    }\n    const lead=Number(read('lead')??60);\n    if(!Number.isInteger(lead)||lead<0||lead>720) throw Error('Check preparation time');\n    const events=(!starts||/^off$/i.test(starts))?[]:starts.split(/[,\\s]+/).map(local).filter(d=>d<day).sort((a,b)=>a-b);\n    const wake=events.length?new Date(+events[0]-lead*60000):local(String(read('fallback')??'08:30').trim());\n    if(dayKey(wake)!==key||wake<=now) throw Error('Wake falls today');\n    local(time(wake)); // Reject a repeated wake time as well as a repeated event time.\n    const tag=weekday[0].toUpperCase()+weekday.slice(1);\n    return tag+' '+time(wake)+' · '+(events.length?'start '+time(events[0]):'fallback');\n  }\n  let active=true,label=null,last='';\n  function remove() { if(label) label.removeFromSuperview(); label=null; }\n  function refresh() {\n    if(!active) return;\n    let message;\n    try { message=plan(new Date(),pref); } catch(e) { message=e.message; }\n    const text='Plan · '+message;\n    if(text!==last) { log('Daybreak: '+text+' (no alarm set)'); last=text; }\n    if(!pref('show')) { remove(); return; }\n    try {\n      const dock=views('SBDockView').find(v=>v.window() && !v.isHidden());\n      if(!dock) {remove();return;}\n      const b=dock.bounds(),w=Math.min(238,b[2]-12);\n      if(w<160) {remove();return;}\n      if(label && !dock.isEqual_(label.superview())) remove();\n      if(!label) {\n        label=cls('UILabel').alloc().initWithFrame_([0,0,w,18]);\n        label.setUserInteractionEnabled_(false);\n        label.setTextAlignment_(1);\n        label.setFont_(cls('UIFont').systemFontOfSize_(12));\n        label.setTextColor_(cls('UIColor').whiteColor());\n        label.setBackgroundColor_(cls('UIColor').colorWithWhite_alpha_(0,0.65));\n        label.setAdjustsFontSizeToFitWidth_(true);\n        label.layer().setCornerRadius_(9);\n        label.setClipsToBounds_(true);\n        dock.addSubview_(label);\n        whenGone(label,'setHidden:',1);\n      }\n      label.setFrame_([(b[2]-w)/2,dock.clipsToBounds()?0:-20,w,18]);\n      label.setText_(text);\n    } catch(e) { remove();log('Daybreak display: '+String(e)); }\n  }\n  onPrefs(refresh);\n  onSwitch(on=>{active=!!on;if(active)refresh();else remove();});\n  every(60,refresh);\n  refresh();\n})();\n"
+}

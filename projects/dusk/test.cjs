@@ -1,5 +1,5 @@
 const fs=require('node:fs'), vm=require('node:vm'), assert=require('node:assert/strict');
-const [entry]=require('./public/repo.json').packages;
+const entry=require('./public/repo.json').packages.find(x=>x.id==='dev.dusk.homescreen');
 const data=fs.readFileSync('public/'+entry.file);
 assert.equal(require('node:crypto').createHash('sha256').update(data).digest('hex'), entry.sha256);
 const pkg=JSON.parse(data);

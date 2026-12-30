@@ -1,7 +1,18 @@
 {
  "name": "Dusk",
- "description": "Harbor six-icon dock and scheduled Home Screen customization.",
+ "description": "Daybreak wake planner, Harbor six-icon dock and Dusk Home Screen scheduling.",
  "packages": [
+  {
+   "id": "dev.dusk.daybreak",
+   "name": "Daybreak",
+   "version": "0.1.0",
+   "author": "soum91",
+   "description": "Tomorrow’s wake plan on your Home Screen. Weekly times and dated overrides. Preview only. Does not set alarms or read Calendar.",
+   "section": "Utilities",
+   "only": "bar",
+   "file": "packages/dev.dusk.daybreak-0.1.0.json",
+   "sha256": "e210093a21af8c5de723ee8397209f385521567ac2989d1e0a6e10473220d010"
+  },
   {
    "id": "dev.dusk.homescreen",
    "name": "Dusk",

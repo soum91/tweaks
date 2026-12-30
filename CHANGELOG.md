@@ -1,5 +1,9 @@
 # Changelog
 
+## Daybreak for jinsb 0.1.0 · 2026-12-30
+
+Added a wake-time preview with manually entered weekday starts, dated overrides and an optional Home Screen label. Ported [DBWakePlan](https://github.com/soum91/daybreak/blob/55643eaaf422c1ef14795c237ecf57e07c066358/tweak/DBPlanner.m) into projects/dusk/source/tweaks/Daybreak. No automatic Calendar import, alarms or Watch sync. Device UI unverified. Updated the Dusk test to locate its package by ID.
+
 ## [luminaod-v0.2.0] - 2026-11-28
 
 ## Verified changes since luminaod-v0.1.0

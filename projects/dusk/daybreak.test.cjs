@@ -1,0 +1,28 @@
+process.env.TZ='America/Toronto';
+const vm=require('node:vm'),fs=require('node:fs'),assert=require('node:assert/strict');
+const entry=require('./public/repo.json').packages.find(x=>x.id==='dev.dusk.daybreak');
+const bytes=fs.readFileSync('public/'+entry.file);
+assert.equal(require('node:crypto').createHash('sha256').update(bytes).digest('hex'),entry.sha256);
+const pkg=JSON.parse(bytes);
+assert.equal(pkg.script,fs.readFileSync('source/tweaks/Daybreak/tweak.js','utf8'));
+let prefs=Object.fromEntries(pkg.prefs.map(p=>[p.key,p.default])),now='2026-12-30T14:15',toggle,tick,update,shown=false,text='';
+const dock={window:()=>true,isHidden:()=>false,bounds:()=>[0,0,360,80],isEqual_:v=>v===dock,clipsToBounds:()=>false,addSubview_(){shown=true}};
+const label=new Proxy({superview:()=>dock,layer:()=>({setCornerRadius_(){}}),removeFromSuperview(){shown=false},setText_(s){text=s}},{get:(o,k)=>o[k]||(()=>{})});
+vm.runInNewContext(pkg.script,{Date:class extends Date{constructor(...a){super(...(a.length?a:[now]))}},log(){},pref:k=>prefs[k],every:(s,f)=>tick=f,onPrefs:f=>update=f,onSwitch:f=>toggle=f,whenGone(){},views:()=>[dock],cls:()=>({alloc:()=>({initWithFrame_:()=>label}),whiteColor(){},colorWithWhite_alpha_(){},systemFontOfSize_(){}})});
+assert(shown);assert.match(text,/Thu 08:30/);
+function check(p,re){Object.assign(prefs,p);update();assert.match(text,re)}
+check({thu:'11:45 12:00 09:15'},/08:15/);
+check({dates:'2026-12-31 07:30; 2027-01-01 off'},/06:30/);
+check({dates:'2026-12-31 off'},/fallback/);
+check({dates:'',thu:'12:00'},/fallback/);
+check({thu:'00:30'},/falls today/);
+check({thu:'8:99'},/HH:mm/);
+check({thu:'09:00',lead:0},/09:00/);
+check({dates:'2026-02-30 09:00'},/override date/);
+now='2026-12-31T00:01';check({dates:'',fri:'08:30',lead:90},/Fri 07:00/);
+now='2027-03-13T20:00';check({sun:'02:30'},/Skipped/);
+check({sun:'03:30',lead:60},/01:30/);
+now='2027-11-06T20:00';check({sun:'01:30'},/Ambiguous/);
+check({sun:'02:30'},/Ambiguous/);
+toggle(false);tick();assert(!shown);toggle(true);assert(shown);check({show:false},/Ambiguous/);assert(!shown);
+console.log('Daybreak package, weekly, overrides, midnight, noon, fallback, DST and mock display PASS');

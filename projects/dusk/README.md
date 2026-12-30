@@ -1,3 +1,11 @@
+# Daybreak 0.1.0 for jinsb
+
+Refresh the Dusk source in jinsb, install Daybreak and open its settings. This preview displays tomorrow’s suggested wake time near the Home Screen dock and in the jinsb log. **No alarm is set.** No calendar, Health or Watch access. Keep using your existing alarm.
+
+Enter weekday start times like `09:15 11:30` and optional overrides like `2027-01-04 10:00; 2027-01-05 off`. An override replaces the weekday. Off, empty or afternoon-only days use the fallback. The earliest start before noon minus preparation time gives the wake time. Invalid times and previous-day results show warnings. The plan refreshes on settings changes and once per minute while the host runs.
+
+Ported from [Daybreak’s planner](https://github.com/soum91/daybreak/blob/55643eaaf422c1ef14795c237ecf57e07c066358/tweak/DBPlanner.m). Run `node daybreak.test.cjs` for package and simulated display tests. Untested on device.
+
 # Harbor 0.1.1 for jinsb
 
 Add https://raw.githubusercontent.com/soum91/tweaks/main/projects/dusk/public/ in jinsb Sources. Refresh if already added. Install Harbor. Start with a stock four-app iPhone dock and Atria off. Keep jinsb running. Enable Harbor, then drag two more apps into the dock. The fourth and fifth icons are separated by an optional divider. Maximum icon scale defaults to 76%. Harbor measures the spacing between icons and shrinks apps and folders together to keep a gap.

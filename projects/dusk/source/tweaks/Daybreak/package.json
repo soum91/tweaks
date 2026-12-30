@@ -1,0 +1,18 @@
+{
+ "id":"dev.dusk.daybreak","name":"Daybreak","version":"0.1.0","author":"soum91","only":"bar","section":"Utilities",
+ "description":"Tomorrow’s wake plan on your Home Screen. Weekly times and dated overrides. Preview only. Does not set alarms or read Calendar.",
+ "prefs":[
+ {"kind":"note","title":"Preview only. Set your wake alarm separately. Use 24-hour times separated by spaces, e.g. 09:00 11:30. Blank days use fallback."},
+ {"kind":"text","key":"dates","title":"Overrides (YYYY-MM-DD HH:mm or off, separate dates with ;)","default":""},
+ {"kind":"slider","key":"lead","title":"Preparation minutes","min":0,"max":720,"step":1,"default":60},
+ {"kind":"text","key":"fallback","title":"Fallback wake time","default":"08:30"},
+ {"kind":"text","key":"mon","title":"Monday starts","default":""},
+ {"kind":"text","key":"tue","title":"Tuesday starts","default":""},
+ {"kind":"text","key":"wed","title":"Wednesday starts","default":""},
+ {"kind":"text","key":"thu","title":"Thursday starts","default":""},
+ {"kind":"text","key":"fri","title":"Friday starts","default":""},
+ {"kind":"text","key":"sat","title":"Saturday starts","default":""},
+ {"kind":"text","key":"sun","title":"Sunday starts","default":""},
+ {"kind":"switch","key":"show","title":"Show preview on Home Screen","default":true}
+ ]
+}
