@@ -10,15 +10,17 @@ else
 fi
 out="$PWD/build/Payload/Daybreak.app"
 mkdir -p "$out"
-xcrun --sdk "$platform" clang $target -isysroot "$sdk"   -fobjc-arc -fblocks -Wall -Wextra -Werror=implicit-function-declaration   -framework CoreGraphics -framework UIKit -framework Foundation -framework EventKit -framework HealthKit   -framework CoreFoundation main.m DBNativeSleep.m DBPlanner.m -o "$out/Daybreak"
+xcrun --sdk "$platform" clang $target -isysroot "$sdk"   -fobjc-arc -fblocks -Wall -Wextra -Werror=implicit-function-declaration   -framework CoreGraphics -framework UIKit -framework Foundation -framework EventKit -framework HealthKit   -framework BackgroundTasks -framework CoreFoundation main.m DBNativeSleep.m DBPlanner.m -o "$out/Daybreak"
 python3 - "$out/Info.plist" <<'PY'
 import plistlib,sys
 info={
  'CFBundleIdentifier':'com.soum91.daybreak.native27',
  'CFBundleName':'Daybreak Native','CFBundleDisplayName':'Daybreak Native',
  'CFBundleExecutable':'Daybreak','CFBundlePackageType':'APPL',
- 'CFBundleShortVersionString':'0.3.1','CFBundleVersion':'2',
+ 'CFBundleShortVersionString':'0.4.0','CFBundleVersion':'3',
  'CFBundleIcons':{'CFBundlePrimaryIcon':{'CFBundleIconFiles':['AppIcon60x60'],'UIPrerenderedIcon':True}},
+ 'UIBackgroundModes':['fetch'],
+ 'BGTaskSchedulerPermittedIdentifiers':['com.soum91.daybreak.native27.refresh'],
  'MinimumOSVersion':'17.0','LSRequiresIPhoneOS':True,
  'UIDeviceFamily':[1],'UILaunchScreen':{},
  'UISupportedInterfaceOrientations':['UIInterfaceOrientationPortrait'],
@@ -30,4 +32,4 @@ with open(sys.argv[1],'wb') as f: plistlib.dump(info,f)
 PY
 xcrun swift Icon.swift "$out"
 codesign --force --sign - "$out"
-(cd build && zip -qr Daybreak-Native-0.3.1-2.ipa Payload)
+(cd build && zip -qr Daybreak-Native-0.4.0-3.ipa Payload)

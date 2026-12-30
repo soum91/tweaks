@@ -1,5 +1,10 @@
 # Changelog
 
+## Daybreak Native 0.4.0 (3) · 2026-12-30
+
+Added default-on automatic Calendar calculation and native next-wake requests after noon. Rechecks on activation, Calendar changes and a foreground timer. Registers BGAppRefresh with permitted identifier and hourly daytime eligibility. Background timing is controlled by iOS. Persists configuration, bounded diagnostics, separate attempt keys and verified wake dates. Repeated same-hour targets are skipped, busy submissions are deferred, and successful save status requires native read-back. Background expiration stops unsubmitted calculations and completes its task once. Full Calendar permission requires initial authorization. Service acceptance, locked execution and Watch propagation on iPhone 17 remain unverified.
+
+
 ## Daybreak Native 0.3.1 (2) · 2026-12-30
 
 Assign the completed UIButtonConfiguration to each button so titles render. Enforce 48-point button and 44-point text-field heights and retain action buttons against vertical compression. Bundle the existing Daybreak sunrise icons and declare them in Info.plist. Add simulator checks for all five rendered button titles, touch heights and screen placement, plus a screenshot artifact. Native Sleep service access on iPhone 17 remains unverified.

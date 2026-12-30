@@ -22,21 +22,23 @@ jobs:
         run: |
           python3 - <<'PY'
           import plistlib, zipfile
-          path = 'projects/daybreak27/build/Daybreak-Native-0.3.1-2.ipa'
+          path = 'projects/daybreak27/build/Daybreak-Native-0.4.0-3.ipa'
           with zipfile.ZipFile(path) as package:
               info = plistlib.loads(package.read('Payload/Daybreak.app/Info.plist'))
               assert info['CFBundleIdentifier'] == 'com.soum91.daybreak.native27'
-              assert info['CFBundleShortVersionString'] == '0.3.1'
-              assert info['CFBundleVersion'] == '2'
+              assert info['CFBundleShortVersionString'] == '0.4.0'
+              assert info['CFBundleVersion'] == '3'
               assert info['CFBundleIcons']['CFBundlePrimaryIcon']['CFBundleIconFiles'] == ['AppIcon60x60']
               assert len(package.read('Payload/Daybreak.app/AppIcon60x60@3x.png')) > 1000
+              assert info['UIBackgroundModes'] == ['fetch']
+              assert info['BGTaskSchedulerPermittedIdentifiers'] == ['com.soum91.daybreak.native27.refresh']
               assert len(package.read('Payload/Daybreak.app/Daybreak')) > 10000
           print('IPA identity and executable verified')
           PY
       - uses: actions/upload-artifact@v4
         with:
-          name: Daybreak-Native-0.3.1-2
-          path: projects/daybreak27/build/Daybreak-Native-0.3.1-2.ipa
+          name: Daybreak-Native-0.4.0-3
+          path: projects/daybreak27/build/Daybreak-Native-0.4.0-3.ipa
 
       - name: Build and inspect simulator UI
         run: |
@@ -63,5 +65,5 @@ jobs:
           xcrun simctl io "$simulator" screenshot projects/daybreak27/build/simulator.png
       - uses: actions/upload-artifact@v4
         with:
-          name: Daybreak-Native-UI-0.3.1-2
+          name: Daybreak-Native-UI-0.4.0-3
           path: projects/daybreak27/build/simulator.png
