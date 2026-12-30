@@ -1,0 +1,11 @@
+{
+ "id":"dev.dusk.homescreen","name":"Dusk","version":"0.1.0",
+ "description":"Automatically simplify your Home Screen during selected local hours. Equal hours mean all day.",
+ "section":"Home Screen",
+ "prefs":[
+ {"key":"start","title":"Start hour (24-hour clock)","kind":"slider","min":0,"max":23,"step":1,"default":22},
+ {"key":"end","title":"End hour (24-hour clock)","kind":"slider","min":0,"max":23,"step":1,"default":7},
+ {"key":"labels","title":"Hide icon labels","kind":"switch","default":true},
+ {"key":"dots","title":"Hide page dots","kind":"switch","default":true}
+ ]
+}
