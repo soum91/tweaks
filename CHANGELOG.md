@@ -1,5 +1,10 @@
 # Changelog
 
+## Daybreak Native 0.3.0 (1) development target · 2026-12-30
+
+Added a native iPhone app with EventKit Calendar preview and an explicit Apply request through the original Sleep writer. Replaced shared preferences and Darwin notification request transport with in-process callbacks. Preserved next-day validation, enabled-alarm checks, recurring schedule comparison and save read-back. Added runtime version/build display and Copy, Share and native Save diagnostics. Added an unsigned/ad-hoc IPA build workflow. iOS 27.2 service permission, locked execution, Clock/Watch propagation and physical diagnostic export remain unverified. No device-ready release is claimed.
+
+
 ## Daybreak for jinsb 0.1.0 · 2026-12-30
 
 Added a wake-time preview with manually entered weekday starts, dated overrides and an optional Home Screen label. Ported [DBWakePlan](https://github.com/soum91/daybreak/blob/55643eaaf422c1ef14795c237ecf57e07c066358/tweak/DBPlanner.m) into projects/dusk/source/tweaks/Daybreak. No automatic Calendar import, alarms or Watch sync. Device UI unverified. Updated the Dusk test to locate its package by ID.
