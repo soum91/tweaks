@@ -2,7 +2,6 @@
   // Keep the stock dock, its glass, and the system's real draggable icons.
   let state = null, enabled = true, installed = new Set(), busy = false;
   const say = s => log("Harbor: " + s);
-  const supports = (v,k) => v && v.respondsToSelector_(k);
   function capacityHooks() {
 
     // Return the original value for every page, folder and non-dock model.
@@ -23,37 +22,57 @@
     list.setIconsNeedLayout();
     list.layoutIconsNow();
   }
+  // Walk only this dock. Stop at each icon, including folders, so previews
+  // inside a folder never get treated as additional dock items.
   function icons(s) {
-    const klass = cls("SBIconView");
-    const result = [];
-    for (const v of s.list.subviews()) {
-      if (v.isKindOfClass_(klass) && supports(v,"setIconContentScale:") &&
-          supports(v,"iconContentScale")) result.push(v);
+    const klass = cls("SBIconView"), result = [];
+    function visit(parent, depth) {
+      for (const v of parent.subviews()) {
+        if (v.isHidden()) continue;
+        if (v.isKindOfClass_(klass)) {
+          const b=v.bounds();
+          if (b[2]<1 || b[3]<1) continue;
+          const center = parent===s.list ? v.center() : parent.convertPoint_toView_(v.center(),s.list);
+          result.push({view:v,x:center[0],y:center[1],width:Math.max(60,b[2])});
+        } else if (depth<3) visit(v,depth+1);
+      }
     }
-    return result;
+    visit(s.list,0);
+    return result.sort((a,b)=>a.x-b.x);
+  }
+  const identity = [1,0,0,1,0,0];
+  const same = (a,b) => a && b && a.length===6 && a.every((n,i)=>Math.abs(n-b[i])<0.001);
+  function restore(e) {
+    if (same(e.view.transform(),e.applied)) e.view.setTransform_(e.original);
   }
   function style(s) {
-    const width = s.list.bounds()[2];
-    const scale = Math.min(Math.max(65,Math.min(90,Number(pref("size")) || 80))/100,
-                           (width/6-4)/60);
-    const items = icons(s);
-    const next = new Map();
-    for (const item of items) {
-      const id = item.hash();
-      const current = item.iconContentScale();
-      if (!s.saved.has(id)) s.saved.set(id,{view:item,scale:current});
-      next.set(id,s.saved.get(id));
-      if (Math.abs(current-scale)>0.005) item.setIconContentScale_(scale);
+    const items=icons(s), count=s.model.numberOfIcons();
+    if (items.length!==count) {
+      if (++s.misses>=3) throw Error("found "+items.length+" views for "+count+" items");
+      return false;
     }
-    for (const [id,entry] of s.saved) {
-      if (!next.has(id)) entry.view.setIconContentScale_(entry.scale);
+    s.misses=0;
+    let pitch=s.list.bounds()[2]/6;
+    for(let i=1;i<items.length;i++) pitch=Math.min(pitch,items[i].x-items[i-1].x);
+    if (pitch<30) return false; // icons crossing during drag
+    const target=Math.max(55,Math.min(90,Number(pref("size"))||76))/100;
+    const scale=Math.min(target,(pitch-6)/Math.max(60,...items.map(i=>i.width)));
+    const applied=[scale,0,0,scale,0,0];
+    const keep=new Set();
+    for (const {view} of items) {
+      const id=view.hash(), current=view.transform();
+      keep.add(id);
+      let e=s.saved.get(id);
+      if (!same(current,identity) && !same(current,e?.applied)) continue;
+      if (!e) { e={view,original:current}; s.saved.set(id,e); }
+      e.applied=applied;
+      if (!same(current,applied)) view.setTransform_(applied);
     }
-    s.saved = next;
-    if (pref("divider") && items.length === 6) {
-      const pts = items.map(i=>i.center()).sort((a,b)=>a[0]-b[0]);
-      const x = (pts[3][0]+pts[4][0])/2, y = pts[3][1];
+    for (const [id,e] of s.saved) if (!keep.has(id)) { restore(e); s.saved.delete(id); }
+    if (pref("divider") && items.length===6) {
+      const x=(items[3].x+items[4].x)/2, y=items[3].y;
       if (!s.bar) {
-        s.bar = cls("UIView").alloc().initWithFrame_([0,0,1,34]);
+        s.bar=cls("UIView").alloc().initWithFrame_([0,0,1,34]);
         s.bar.setUserInteractionEnabled_(false);
         s.bar.setBackgroundColor_(cls("UIColor").separatorColor());
         s.list.addSubview_(s.bar);
@@ -61,13 +80,18 @@
       }
       s.bar.setFrame_([Math.round(x),y-17,1,34]);
     } else if (s.bar) { s.bar.removeFromSuperview(); s.bar=null; }
+    if (s.last!==count) {
+      say(count+" dock items, pitch "+pitch.toFixed(1)+", scale "+scale.toFixed(2));
+      s.last=count;
+    }
+    return true;
   }
   function reset() {
     const s=state; state=null;
     if (!s) return;
     const safely = fn => { try { fn(); } catch(e) { say("reset: "+e); } };
     safely(()=>{ if (s.bar) s.bar.removeFromSuperview(); });
-    for (const e of s.saved.values()) safely(()=>e.view.setIconContentScale_(e.scale));
+    for (const e of s.saved.values()) safely(()=>restore(e));
     safely(()=>s.config.setNumberOfPortraitColumns_(4));
     safely(()=>layout(s.list));
   }
@@ -85,7 +109,7 @@
             grid[0]!==4 || grid[1]!==1 || model.maxNumberOfIcons()!==4 ||
             model.numberOfIcons()>4 || list.bounds()[2]<270) throw Error("expected stock 4 x 1 dock. Disable Atria first");
         capacityHooks();
-        state={list,model,config,saved:new Map(),bar:null};
+        state={list,model,config,misses:0,saved:new Map(),bar:null};
         whenGone(config,"setNumberOfPortraitColumns:",4);
         config.setNumberOfPortraitColumns_(6);
         layout(list);
@@ -96,13 +120,13 @@
       if (cfg.numberOfPortraitColumns()!==6 || s.model.gridSize()[0]!==6 ||
           s.model.maxNumberOfIcons()!==6 || s.model.numberOfFreeSlots()!==6-s.model.numberOfIcons())
         throw Error("six-slot check failed");
-      style(s);
+      if (!style(s)) return;
       if (!s.reported) { say("6 x 1 layout and capacity confirmed. Drag apps into the dock."); s.reported=true; }
     } catch(e) { reset(); say(String(e)); }
     finally {busy=false;}
   }
   onSwitch(on=>{enabled=Boolean(on); if (enabled) apply(); else reset();});
   onPrefs(apply);
-  every(4,()=>{if (state && !busy && enabled) apply();});
+  every(2,()=>{if (state && !busy && enabled) apply();});
   apply();
 })();

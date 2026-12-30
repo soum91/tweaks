@@ -14,12 +14,12 @@
   {
    "id": "dev.dusk.harbor",
    "name": "Harbor",
-   "version": "0.1.0",
+   "version": "0.1.1",
    "description": "Experimental six-app iPhone dock with compact icons and a 4 + 2 divider. All six apps are pinned. Turn off Atria first. Move extra apps out before disabling.",
    "section": "Dock",
    "only": "bar",
-   "file": "packages/dev.dusk.harbor-0.1.0.json",
-   "sha256": "251378ed2102b714db75aac36f87bb81b5c9c80c1b52df042f5f1154884327cc"
+   "file": "packages/dev.dusk.harbor-0.1.1.json",
+   "sha256": "6389e8d084e6d54d3181be4c559f9ebd24761c2dd929d53e77406a20a3f5f40d"
   }
  ]
 }
